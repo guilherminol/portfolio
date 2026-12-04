@@ -8,7 +8,7 @@ Derivado do brief aprovado (`docs/brief.md`). Uma seção por fase: objetivo, cr
 
 **Critérios de pronto:** wireframes e protótipo de alta fidelidade aprovados pelo dono, cobrindo Desktop 1440px, Mobile, estados de micro-interações e os modais da Fase 2. Tokens do design system (paleta dark fosco, tipografia, espaçamentos) definidos nos mockups e prontos para handoff.
 
-**Unidades previstas:** `figma-wireframes`, `figma-prototype-hifi`, `design-tokens-handoff`
+**Unidades previstas:** `figma-wireframes` (wireframes + protótipo hi-fi), `design-tokens-handoff`
 
 ## Phase 2 — MVP Core Front-end
 
