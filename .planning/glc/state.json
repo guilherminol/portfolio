@@ -1,0 +1,23 @@
+{
+  "contract": "1.0.0",
+  "updated_at": null,
+  "position": {
+    "unit": null,
+    "task": 0,
+    "status": "idle",
+    "base": null
+  },
+  "units": [],
+  "quick_log": [],
+  "gate": {
+    "last_run": null,
+    "verdict": null,
+    "command": null,
+    "pass_count": null
+  },
+  "baseline_red": null,
+  "velocity": {
+    "units_done": 0,
+    "avg_tasks_per_unit": 0
+  }
+}
