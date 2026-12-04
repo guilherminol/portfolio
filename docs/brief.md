@@ -8,7 +8,7 @@ O público são recrutadores técnicos, Tech Leads e Engineering Managers no Bra
 
 ## Tech stack
 
-- **Figma + MCP** — fonte da verdade do design. Todo layout nasce e se valida no Figma antes de qualquer código de interface; o agente consome os frames validados via MCP (Dev Mode MCP server da Figma ou equivalente) para implementar fiel ao protótipo aprovado.
+- **Mockups HTML no repo** — fonte da verdade do design. Todo layout nasce como página estática (Tailwind) em `prototypes/`; o dono valida no navegador e o agente lê o protótipo aprovado direto do git, sem dependência externa.
 - **Next.js (App Router)** — base do site. A renderização estática mantém todo o texto no HTML inicial para SEO e GEO; as rotas de API da Fase 2 ficam no mesmo app.
 - **React + TypeScript** — a linguagem do catálogo de componentes (21st.dev, Aceternity, Magic UI) e do código do dono.
 - **Tailwind CSS** — estilização com os tokens do design system (dark mode fosco, acentos neon sutis).
@@ -37,4 +37,4 @@ Na Fase 2, o chat RAG e o gerador de CV rodam nas rotas de API do próprio Next.
 
 ## Extra decisions
 
-- **UI/UX Gate no Figma** — nenhuma linha de código de interface sai antes da validação dos wireframes e do protótipo de alta fidelidade no Figma (Desktop 1440px, Mobile, micro-interações e modais da Fase 2). O Figma é a fonte da verdade; o agente se conecta a ele via MCP.
+- **UI/UX Gate de protótipos** — nenhuma linha de código de interface de produção sai antes da validação dos wireframes e do protótipo de alta fidelidade (Desktop 1440px, Mobile, micro-interações e modais da Fase 2). Os mockups HTML em `prototypes/` são a fonte da verdade.

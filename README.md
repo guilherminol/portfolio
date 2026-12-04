@@ -4,7 +4,7 @@ Portfólio interativo de Guilhermino Lucas Chaves Araújo — AI Engineer e Dese
 
 Resumo do plano aprovado (`docs/brief.md`):
 
-- **Design:** fonte da verdade no Figma. Nenhuma UI antes da validação do protótipo lá; o agente lê os frames validados via MCP.
+- **Design:** fonte da verdade nos mockups HTML do repo (`prototypes/`). Nenhuma UI de produção antes da validação do protótipo; o agente lê os mockups aprovados direto do git.
 - **Stack:** Next.js (App Router) + React/TypeScript + Tailwind + Motion, com dados tipados em PT/EN como fonte única (UI, `llms.txt`, `sitemap`, base RAG).
 - **Deploy:** VPS própria no domínio `guilhermino.dev`, via GitHub Actions + Docker Compose + Caddy (HTTPS automático).
 - **Fase 1 (MVP):** landing estática com storytelling, bento de projetos, mini terminal e download de CVs PT/EN.
