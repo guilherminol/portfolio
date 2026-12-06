@@ -9,20 +9,40 @@ window.CONTENT = {
   globals: {
     langToggle: { pt: "PT | EN", en: "PT | EN" },
     buildingContext: { pt: "building context…", en: "building context…" },
+    cmdHint: { pt: "⌘K", en: "⌘K" },
+    dock: {
+      github: { pt: "GitHub", en: "GitHub" },
+      linkedin: { pt: "LinkedIn", en: "LinkedIn" },
+      email: { pt: "Copiar e-mail", en: "Copy e-mail" },
+      cv: { pt: "Baixar CV", en: "Download CV" },
+      chat: { pt: "Abrir chat", en: "Open chat" },
+    },
   },
 
   header: {
+    brand: { pt: "guilhermino.dev", en: "guilhermino.dev" },
     tagline: {
       pt: "AI Engineer & Desenvolvedor Full Stack",
       en: "AI Engineer & Full Stack Developer",
     },
+    clock: { pt: "BRT • UTC-3 • Overlap US/EU", en: "BRT • UTC-3 • Overlap US/EU" },
   },
 
   hero: {
+    badge: {
+      pt: "Disponível para novos projetos",
+      en: "Available for new projects",
+    },
     title: {
       pt: "Guilhermino Lucas Chaves Araújo",
       en: "Guilhermino Lucas Chaves Araújo",
     },
+    subtitle: {
+      pt: "Construo agentes de IA e sistemas full stack que resolvem problemas reais — do prompt ao deploy.",
+      en: "I build AI agents and full-stack systems that solve real problems — from prompt to deployment.",
+    },
+    ctaPrimary: { pt: "Baixar CV", en: "Download CV" },
+    ctaSecondary: { pt: "Explorar Projetos", en: "Explore Projects" },
   },
 
   trajetoria: {},

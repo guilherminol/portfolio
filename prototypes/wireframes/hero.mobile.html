@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hero · Mobile 390px — wireframe</title>
+  <!-- Tailwind via CDN (spec: abre por file://, sem build e sem servidor)
+       + módulo de conteúdo bilíngue em script comum. Todo texto visível
+       vem de content.js (pares { pt, en }); o idioma vem do ?lang (PT padrão). -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="content.js"></script>
+  <style>
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    /* H4A Shimmer Button — varredura de brilho em cinza */
+    @keyframes shimmer-sweep {
+      0% { transform: translateX(-160%); }
+      55%, 100% { transform: translateX(260%); }
+    }
+    .shimmer { position: relative; overflow: hidden; }
+    .shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-160%);
+      background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.6) 50%, transparent 58%);
+      animation: shimmer-sweep 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    /* G4A Thinking State — três pontos pulsando na etiqueta do agente */
+    @keyframes thinking-blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+    .thinking-dot { animation: thinking-blink 1.4s ease-in-out infinite; }
+    .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+  </style>
+</head>
+<body class="bg-neutral-950 text-neutral-300 antialiased">
+
+  <!-- G2A Scroll progress (default; a escolha final acontece na validação) -->
+  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-neutral-300"></div>
+
+  <!-- Página fixa de 390px sobre fundo mais escuro (moldura do wireframe) -->
+  <div class="relative mx-auto min-h-screen w-[390px] border-x border-neutral-800 bg-neutral-900">
+
+    <!-- G5A Header — em 390px o relógio desce para uma linha própria -->
+    <header class="sticky top-0 z-40 border-b border-neutral-800 bg-neutral-900/95 backdrop-blur">
+      <div class="flex h-14 items-center justify-between px-5 text-sm">
+        <span data-i18n="header.brand" class="font-semibold text-neutral-100"></span>
+        <div class="flex items-center gap-2.5">
+          <button id="lang-toggle" type="button"
+            class="rounded-md border border-neutral-700 px-2.5 py-1 text-xs text-neutral-200 hover:bg-neutral-800">
+            <span data-i18n="globals.langToggle"></span>
+          </button>
+          <kbd data-i18n="globals.cmdHint"
+            class="rounded-md border border-neutral-700 px-1.5 py-0.5 text-xs text-neutral-500"></kbd>
+        </div>
+      </div>
+      <div data-i18n="header.clock" class="border-t border-neutral-800 py-1.5 text-center text-[10px] text-neutral-500"></div>
+    </header>
+
+    <!-- Dobra 1 · Hero -->
+    <main class="relative overflow-hidden">
+      <!-- H1D Dot Field — pontos cinza animados em canvas -->
+      <canvas id="dot-field" aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
+
+      <section class="relative z-10 flex min-h-[calc(100vh-6.5rem)] flex-col items-center justify-center px-6 py-20 text-center">
+
+        <!-- H3A Badge de status -->
+        <p class="inline-flex items-center gap-2.5 rounded-full border border-neutral-700 bg-neutral-800/70 px-3.5 py-1.5 text-xs text-neutral-300">
+          <span class="h-2 w-2 rounded-full bg-neutral-300" aria-hidden="true"></span>
+          <span data-i18n="hero.badge"></span>
+        </p>
+
+        <!-- H2A Hyper Text — decodifica na carga e re-decodifica na troca PT | EN -->
+        <h1 data-i18n="hero.title"
+          class="mt-7 min-h-[2.4em] text-4xl font-bold leading-tight tracking-tight text-neutral-100"></h1>
+
+        <p data-i18n="hero.subtitle" class="mt-5 text-base leading-relaxed text-neutral-400"></p>
+
+        <!-- G3A + G4A no mobile: sem cursor, a etiqueta fica estática perto do hero -->
+        <span id="agent-tag" data-follow="static"
+          class="mt-6 inline-flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-3.5 py-1.5 text-xs text-neutral-400">
+          <span class="flex gap-1" aria-hidden="true">
+            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+          </span>
+          <span data-i18n="globals.buildingContext"></span>
+        </span>
+
+        <!-- H4A Shimmer Button (primário) + secundário, empilhados -->
+        <div class="mt-9 flex w-full max-w-xs flex-col gap-3">
+          <button id="cta-primary" type="button"
+            class="shimmer w-full rounded-lg bg-neutral-100 px-8 py-3.5 text-base font-semibold text-neutral-900 hover:bg-neutral-200">
+            <span data-i18n="hero.ctaPrimary"></span>
+          </button>
+          <button id="cta-secondary" type="button"
+            class="w-full rounded-lg border border-neutral-600 px-8 py-3.5 text-base text-neutral-200 hover:bg-neutral-800">
+            <span data-i18n="hero.ctaSecondary"></span>
+          </button>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- G1A Floating Dock — ícones como placeholders cinza (rótulos via aria-label) -->
+    <nav aria-label="dock"
+      class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-neutral-700 bg-neutral-900/90 px-3 py-2.5">
+      <button type="button" data-i18n-aria="globals.dock.github"
+        class="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.linkedin"
+        class="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.email"
+        class="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.cv"
+        class="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.chat"
+        class="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      // ?lang — PT é o padrão; a troca PT | EN reescreve o ?lang da URL
+      var params = new URLSearchParams(location.search);
+      var lang = params.get("lang") === "en" ? "en" : "pt";
+
+      function resolveKey(path) {
+        var node = window.CONTENT;
+        var parts = path.split(".");
+        for (var i = 0; i < parts.length; i++) {
+          if (node == null) return null;
+          node = node[parts[i]];
+        }
+        return node;
+      }
+
+      function applyContent() {
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var pair = resolveKey(nodes[i].getAttribute("data-i18n"));
+          if (pair && typeof pair[lang] === "string") nodes[i].textContent = pair[lang];
+        }
+        var labelled = document.querySelectorAll("[data-i18n-aria]");
+        for (var j = 0; j < labelled.length; j++) {
+          var p = resolveKey(labelled[j].getAttribute("data-i18n-aria"));
+          if (p && typeof p[lang] === "string") {
+            labelled[j].setAttribute("aria-label", p[lang]);
+            labelled[j].setAttribute("title", p[lang]);
+          }
+        }
+        document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
+      }
+
+      // H2A Hyper Text — decodificação caractere a caractere
+      var GLYPHS = "!<>-_\\/[]{}=+*^?#";
+      function decode(el, text) {
+        var frame = 0;
+        var queue = text.split("").map(function (ch, i) {
+          return {
+            ch: ch,
+            start: i * 2 + Math.floor(Math.random() * 8),
+            end: i * 2 + 16 + Math.floor(Math.random() * 12),
+          };
+        });
+        function step() {
+          var out = "";
+          var done = 0;
+          for (var i = 0; i < queue.length; i++) {
+            var q = queue[i];
+            if (frame >= q.end) { out += q.ch; done++; }
+            else if (frame >= q.start) { out += q.ch === " " ? " " : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]; }
+            else { out += " "; }
+          }
+          el.textContent = out;
+          if (done < queue.length) { frame++; requestAnimationFrame(step); }
+          else { el.textContent = text; }
+        }
+        requestAnimationFrame(step);
+      }
+
+      // H1D Dot Field — pontos cinza com brilho oscilante
+      function startDotField(canvas) {
+        var ctx = canvas.getContext("2d");
+        var dots = [];
+        function build() {
+          canvas.width = canvas.offsetWidth;
+          canvas.height = canvas.offsetHeight;
+          dots = [];
+          var gap = 30;
+          for (var y = gap / 2; y < canvas.height; y += gap) {
+            for (var x = gap / 2; x < canvas.width; x += gap) {
+              dots.push({ x: x, y: y, phase: Math.random() * Math.PI * 2, speed: 0.4 + Math.random() * 0.8 });
+            }
+          }
+        }
+        var t = 0;
+        function frame() {
+          t += 0.016;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = 0; i < dots.length; i++) {
+            var d = dots[i];
+            var a = 0.06 + 0.16 * (0.5 + 0.5 * Math.sin(d.phase + t * d.speed));
+            ctx.fillStyle = "rgba(212, 212, 212, " + a.toFixed(3) + ")";
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          requestAnimationFrame(frame);
+        }
+        build();
+        window.addEventListener("resize", build);
+        requestAnimationFrame(frame);
+      }
+
+      // G2A Scroll progress — barra fina no topo
+      function startScrollProgress(bar) {
+        function onScroll() {
+          var doc = document.documentElement;
+          var max = doc.scrollHeight - doc.clientHeight;
+          bar.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0) + "%";
+        }
+        document.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+      }
+
+      applyContent();
+      decode(document.querySelector("[data-i18n='hero.title']"), resolveKey("hero.title")[lang]);
+
+      document.getElementById("lang-toggle").addEventListener("click", function () {
+        params.set("lang", lang === "pt" ? "en" : "pt");
+        location.search = params.toString();
+      });
+
+      startScrollProgress(document.getElementById("scroll-progress"));
+      startDotField(document.getElementById("dot-field"));
+    })();
+  </script>
+</body>
+</html>

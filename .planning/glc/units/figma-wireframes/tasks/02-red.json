@@ -1,0 +1,14 @@
+{
+  "task": 2,
+  "unit": "figma-wireframes",
+  "command": "node prototypes/wireframes/check.mjs --task2",
+  "exit_code": 1,
+  "failing": [
+    "task2: hero.desktop.html and hero.mobile.html exist",
+    "task2: hero pages load content.js via plain <script src> (no ES modules) and read the language from ?lang with PT as default",
+    "task2: hero pages carry no hard-coded hero or header text in the body — strings come from content.js keys",
+    "task2: index.html links to both hero pages and every <a href> link resolves to an existing file"
+  ],
+  "output_tail": "TAP version 13\n1..4\nnot ok 1 - task2: hero.desktop.html and hero.mobile.html exist\n  # não existe: hero.desktop.html, hero.mobile.html\nnot ok 2 - task2: hero pages load content.js via plain <script src> (no ES modules) and read the language from ?lang with PT as default\n  # hero.desktop.html não existe; hero.mobile.html não existe\nnot ok 3 - task2: hero pages carry no hard-coded hero or header text in the body — strings come from content.js keys\n  # hero.desktop.html não existe; hero.mobile.html não existe\nnot ok 4 - task2: index.html links to both hero pages and every <a href> link resolves to an existing file\n  # index.html não tem <a href=\"hero.desktop.html\">; index.html não tem <a href=\"hero.mobile.html\">\n# tests 4\n# pass 0\n# fail 4\n",
+  "recorded_at": "2026-12-06T16:38:44.334Z"
+}
