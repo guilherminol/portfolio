@@ -1,0 +1,13 @@
+{
+  "task": 1,
+  "unit": "figma-wireframes",
+  "command": "node prototypes/wireframes/check.mjs",
+  "exit_code": 1,
+  "failing": [
+    "task1: index.html exists and every <a href> link resolves to a file inside prototypes/wireframes/",
+    "task1: content.js loads as a plain file:// script and exposes bilingual { pt, en } keys (hero.title, header.tagline)",
+    "task1: APPROVALS.md exists"
+  ],
+  "output_tail": "TAP version 13\n1..3\nnot ok 1 - task1: index.html exists and every <a href> link resolves to a file inside prototypes/wireframes/\n  # index.html não existe em prototypes/wireframes/\nnot ok 2 - task1: content.js loads as a plain file:// script and exposes bilingual { pt, en } keys (hero.title, header.tagline)\n  # content.js não existe em prototypes/wireframes/\nnot ok 3 - task1: APPROVALS.md exists\n  # APPROVALS.md não existe em prototypes/wireframes/\n# tests 3\n# pass 0\n# fail 3\n\n",
+  "recorded_at": "2026-12-06T16:33:29.049Z"
+}
