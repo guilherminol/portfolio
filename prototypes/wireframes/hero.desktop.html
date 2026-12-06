@@ -11,7 +11,7 @@
   <script src="content.js"></script>
   <style>
     body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
-    /* H4A Shimmer Button — varredura de brilho em cinza */
+    /* H4A Shimmer Button — varredura em tom escuro translúcido sobre o botão claro */
     @keyframes shimmer-sweep {
       0% { transform: translateX(-160%); }
       55%, 100% { transform: translateX(260%); }
@@ -22,10 +22,14 @@
       position: absolute;
       inset: 0;
       transform: translateX(-160%);
-      background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.6) 50%, transparent 58%);
+      background: linear-gradient(105deg, transparent 42%, rgba(24, 24, 27, 0.14) 50%, transparent 58%);
       animation: shimmer-sweep 2.8s ease-in-out infinite;
       pointer-events: none;
     }
+    /* G1A Floating Dock — magnificação: no desktop o JS cresce o ícone sob o
+       cursor; o :hover do CSS cobre teclado e o fallback sem mousemove */
+    .dock-btn { transition: transform 0.18s ease, background-color 0.15s ease; }
+    .dock-btn:hover { transform: scale(1.35); }
     /* G4A Thinking State — três pontos pulsando na etiqueta do agente */
     @keyframes thinking-blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
     .thinking-dot { animation: thinking-blink 1.4s ease-in-out infinite; }
@@ -97,23 +101,23 @@
     <nav aria-label="dock"
       class="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-neutral-700 bg-neutral-900/90 px-4 py-3">
       <button type="button" data-i18n-aria="globals.dock.github"
-        class="flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
         <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.linkedin"
-        class="flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
         <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.email"
-        class="flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
         <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.cv"
-        class="flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
         <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.chat"
-        class="flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
         <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
       </button>
     </nav>
@@ -191,7 +195,8 @@
         requestAnimationFrame(step);
       }
 
-      // H1D Dot Field — pontos cinza com brilho oscilante
+      // H1D Dot Field — pontos cinza com brilho oscilante (perceptível, sem
+      // virar show de luz: piso de alpha 0.12, teto 0.40, raio 1.8px)
       function startDotField(canvas) {
         var ctx = canvas.getContext("2d");
         var dots = [];
@@ -208,14 +213,14 @@
         }
         var t = 0;
         function frame() {
-          t += 0.016;
+          t += 0.022;
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           for (var i = 0; i < dots.length; i++) {
             var d = dots[i];
-            var a = 0.06 + 0.16 * (0.5 + 0.5 * Math.sin(d.phase + t * d.speed));
+            var a = 0.12 + 0.28 * (0.5 + 0.5 * Math.sin(d.phase + t * d.speed));
             ctx.fillStyle = "rgba(212, 212, 212, " + a.toFixed(3) + ")";
             ctx.beginPath();
-            ctx.arc(d.x, d.y, 1.4, 0, Math.PI * 2);
+            ctx.arc(d.x, d.y, 1.8, 0, Math.PI * 2);
             ctx.fill();
           }
           requestAnimationFrame(frame);
@@ -223,6 +228,24 @@
         build();
         window.addEventListener("resize", build);
         requestAnimationFrame(frame);
+      }
+
+      // G1A Floating Dock — magnificação estilo macOS: o ícone sob o cursor
+      // cresce até 1.35 com decaimento suave (1.15 na borda do alcance, 1.0 fora)
+      function startDockMagnification(dock) {
+        var buttons = dock.querySelectorAll(".dock-btn");
+        dock.addEventListener("mousemove", function (e) {
+          for (var i = 0; i < buttons.length; i++) {
+            var rect = buttons[i].getBoundingClientRect();
+            var dist = Math.abs(e.clientX - (rect.left + rect.width / 2));
+            var reach = rect.width * 1.5;
+            var scale = dist >= reach ? 1 : 1.35 - 0.2 * (dist / reach);
+            buttons[i].style.transform = "scale(" + scale.toFixed(3) + ")";
+          }
+        }, { passive: true });
+        dock.addEventListener("mouseleave", function () {
+          for (var j = 0; j < buttons.length; j++) buttons[j].style.transform = "";
+        });
       }
 
       // G2A Scroll progress — barra fina no topo
@@ -248,13 +271,19 @@
       applyContent();
       decode(document.querySelector("[data-i18n='hero.title']"), resolveKey("hero.title")[lang]);
 
+      // Troca PT | EN no lugar: re-aplica o conteúdo, re-decodifica o título
+      // e mantém o ?lang na URL sem recarregar a página
       document.getElementById("lang-toggle").addEventListener("click", function () {
-        params.set("lang", lang === "pt" ? "en" : "pt");
-        location.search = params.toString();
+        lang = lang === "pt" ? "en" : "pt";
+        params.set("lang", lang);
+        history.replaceState(null, "", "?" + params.toString());
+        applyContent();
+        decode(document.querySelector("[data-i18n='hero.title']"), resolveKey("hero.title")[lang]);
       });
 
       startScrollProgress(document.getElementById("scroll-progress"));
       startDotField(document.getElementById("dot-field"));
+      startDockMagnification(document.querySelector('nav[aria-label="dock"]'));
 
       var tag = document.getElementById("agent-tag");
       if (tag && tag.getAttribute("data-follow") === "cursor") startAgentTag(tag);

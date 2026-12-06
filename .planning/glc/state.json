@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-06T16:41:30.000Z",
+  "updated_at": "2026-12-06T18:14:40.000Z",
   "position": {
     "unit": "figma-wireframes",
-    "task": 2,
+    "task": 3,
     "status": "executing",
     "base": "6465bda7e0717b99baeabbc1c88e099d717e51a0"
   },
@@ -19,12 +19,13 @@
         "answer": "Sim",
         "recorded_at": "2026-12-06T11:35:30-03:00"
       },
-      "tasks_total": 3,
-      "tasks_done": 2,
+      "tasks_total": 4,
+      "tasks_done": 3,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(figma-wireframes): scaffold foundation (content.js, index, approvals)",
         "feat(figma-wireframes): hero wireframes desktop and mobile",
+        "fix(figma-wireframes): hero animation visibility and dock magnification",
         "feat(figma-wireframes): remaining dobras and neutral modal wireframes"
       ]
     }
@@ -41,13 +42,19 @@
       "title": "Wireframes do hero em desktop 1440px e mobile 390px com os elementos globais",
       "commit_message": "feat(figma-wireframes): hero wireframes desktop and mobile",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-06",
+      "title": "Shimmer com contraste, magnificação real do dock (G1A), Dot Field perceptível e re-decodificação no toggle PT|EN",
+      "commit_message": "fix(figma-wireframes): hero animation visibility and dock magnification",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-06T16:40:44.009Z",
+    "last_run": "2026-12-06T18:14:09.359Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 7
+    "pass_count": 11
   },
   "baseline_red": null,
   "velocity": {

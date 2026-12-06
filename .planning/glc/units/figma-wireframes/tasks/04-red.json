@@ -1,0 +1,14 @@
+{
+  "task": 4,
+  "unit": "figma-wireframes",
+  "command": "node prototypes/wireframes/check.mjs --task4",
+  "exit_code": 1,
+  "failing": [
+    "task4: shimmer sweep gradient uses a dark tone (no white rgba) over the light button in both hero pages",
+    "task4: floating dock applies transform scale on hover and exposes a visible label mechanism in both hero pages",
+    "task4: dot field canvas draws with alpha floor >= 0.12 and radius >= 1.6 in both hero pages",
+    "task4: lang toggle re-decodes the title and rewrites ?lang via history.replaceState without page reload in both hero pages"
+  ],
+  "output_tail": "TAP version 13\n1..4\nnot ok 1 - task4: shimmer sweep gradient uses a dark tone (no white rgba) over the light button in both hero pages\n  # hero.desktop.html: a varredura usa branco rgba(255, 255, 255 — invisível sobre o botão bg-neutral-100; hero.mobile.html: a varredura usa branco rgba(255, 255, 255 — invisível sobre o botão bg-neutral-100\nnot ok 2 - task4: floating dock applies transform scale on hover and exposes a visible label mechanism in both hero pages\n  # hero.desktop.html: o dock não aplica transform: scale no hover (regra CSS :hover ou handler JS com scale); hero.mobile.html: o dock não aplica transform: scale no hover (regra CSS :hover ou handler JS com scale)\nnot ok 3 - task4: dot field canvas draws with alpha floor >= 0.12 and radius >= 1.6 in both hero pages\n  # hero.desktop.html: o piso de alpha do Dot Field é 0.06 (< 0.12) — pontos imperceptíveis; hero.desktop.html: o raio do ponto é 1.4 (< 1.6); hero.mobile.html: o piso de alpha do Dot Field é 0.06 (< 0.12) — pontos imperceptíveis; hero.mobile.html: o raio do ponto é 1.4 (< 1.6)\nnot ok 4 - task4: lang toggle re-decodes the title and rewrites ?lang via history.replaceState without page reload in both hero pages\n  # hero.desktop.html: o handler não re-decodifica o título (sem chamada de decode); hero.desktop.html: o handler não atualiza a URL sem recarregar (sem history.replaceState); hero.desktop.html: o handler recarrega a página (location.search =); hero.mobile.html: o handler não re-decodifica o título (sem chamada de decode); hero.mobile.html: o handler não atualiza a URL sem recarregar (sem history.replaceState); hero.mobile.html: o handler recarrega a página (location.search =)\n# tests 4\n# pass 0\n# fail 4",
+  "recorded_at": "2026-12-06T18:13:14.374Z"
+}

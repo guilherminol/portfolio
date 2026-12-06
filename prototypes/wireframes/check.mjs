@@ -9,6 +9,7 @@
 //   node prototypes/wireframes/check.mjs          → todas as suítes implementadas até agora
 //   node prototypes/wireframes/check.mjs --task1  → asserções da tarefa 1
 //   node prototypes/wireframes/check.mjs --task2  → asserções da tarefa 2
+//   node prototypes/wireframes/check.mjs --task4  → asserções da tarefa 4 (conserto das animações)
 //   (--task3 entra junto com a tarefa 3)
 //
 // Contrato das asserções da tarefa 1:
@@ -53,6 +54,26 @@ const NAMES_TASK2 = {
     "task2: hero pages carry no hard-coded hero or header text in the body — strings come from content.js keys",
   links:
     "task2: index.html links to both hero pages and every <a href> link resolves to an existing file",
+};
+
+// Contrato das asserções da tarefa 4 (conserto das animações do hero —
+// aplicadas às DUAS páginas, hero.desktop.html e hero.mobile.html):
+//   (1) o sweep do shimmer usa tom escuro translúcido sobre o botão claro —
+//       o gradiente de .shimmer::after não pode usar rgba(255, 255, 255
+//   (2) o dock aplica transform: scale no hover (CSS :hover ou handler JS)
+//       e expõe rótulo visível (title ou tooltip) — verificável por grep
+//   (3) o Dot Field desenha com alpha (piso) ≥ 0.12 e raio ≥ 1.6
+//   (4) o handler do toggle PT|EN chama decode( no título e atualiza a URL
+//       sem recarregar — history.replaceState, sem location.search =
+const NAMES_TASK4 = {
+  shimmer:
+    "task4: shimmer sweep gradient uses a dark tone (no white rgba) over the light button in both hero pages",
+  dock:
+    "task4: floating dock applies transform scale on hover and exposes a visible label mechanism in both hero pages",
+  dotfield:
+    "task4: dot field canvas draws with alpha floor >= 0.12 and radius >= 1.6 in both hero pages",
+  toggle:
+    "task4: lang toggle re-decodes the title and rewrites ?lang via history.replaceState without page reload in both hero pages",
 };
 
 const results = [];
@@ -177,7 +198,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2 };
+const MODES = { task1: runTask1, task2: runTask2, task4: runTask4 };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -338,6 +359,152 @@ function runTask2() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 4 — conserto das animações do hero (achado do dono na validação):
+// shimmer com contraste, dock com magnificação, Dot Field perceptível e
+// toggle PT|EN re-decodificando sem recarregar a página
+// ---------------------------------------------------------------------------
+
+function runTask4() {
+  // (1) sweep do shimmer com contraste: tom escuro sobre o botão claro
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      if (!/@keyframes\s+shimmer-sweep/.test(html)) {
+        problems.push(`${pageName} não tem @keyframes shimmer-sweep`);
+        continue;
+      }
+      const style = html.match(/<style\b[^>]*>([\s\S]*?)<\/style>/i);
+      const rule = style ? (style[1].match(/\.shimmer::after\s*\{[^}]*\}/) ?? [""])[0] : "";
+      if (!rule.includes("linear-gradient")) {
+        problems.push(`${pageName}: .shimmer::after não tem gradiente de varredura`);
+      } else if (/rgba\(255,\s*255,\s*255/.test(rule)) {
+        problems.push(
+          `${pageName}: a varredura usa branco rgba(255, 255, 255 — invisível sobre o botão bg-neutral-100`,
+        );
+      } else if (!/rgba\((0|24|39|63),/.test(rule)) {
+        problems.push(
+          `${pageName}: a varredura não usa tom escuro translúcido (esperado rgba(0, 0, 0 / rgba(24, 24, 27) sobre o botão claro`,
+        );
+      }
+    }
+    check(
+      NAMES_TASK4.shimmer,
+      problems.length === 0,
+      problems.join("; ") ||
+        "a varredura do shimmer usa tom escuro translúcido sobre o botão claro nas duas páginas",
+    );
+  }
+
+  // (2) magnificação do dock: transform: scale no hover + rótulo visível
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      const js = inlineScripts(html);
+      const cssScale = /\.dock-btn:hover\s*\{[^}]*transform:\s*scale\(/.test(html);
+      const jsScale = /\bscale\(/.test(js) && /addEventListener\(\s*["']mousemove["']/.test(js);
+      if (!cssScale && !jsScale) {
+        problems.push(
+          `${pageName}: o dock não aplica transform: scale no hover (regra CSS :hover ou handler JS com scale)`,
+        );
+      }
+      const label =
+        /(^|\s)title\s*=\s*["'][^"']+["']/.test(html) ||
+        /setAttribute\(\s*["']title["']/.test(js);
+      if (!label) {
+        problems.push(
+          `${pageName}: os botões do dock não expõem rótulo visível (atributo title ou elemento de tooltip)`,
+        );
+      }
+    }
+    check(
+      NAMES_TASK4.dock,
+      problems.length === 0,
+      problems.join("; ") ||
+        "o dock aplica transform: scale no hover e expõe rótulo visível (title) nas duas páginas",
+    );
+  }
+
+  // (3) Dot Field perceptível: alpha de piso ≥ 0.12 e raio ≥ 1.6
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const js = inlineScripts(readFileSync(pagePath, "utf8"));
+      const alpha = js.match(/var\s+a\s*=\s*(\d+(?:\.\d+)?)\s*\+\s*(\d+(?:\.\d+)?)\s*\*\s*\(/);
+      if (!alpha) {
+        problems.push(`${pageName}: não achei a expressão de alpha do Dot Field (var a = base + amp * ...)`);
+      } else if (parseFloat(alpha[1]) < 0.12) {
+        problems.push(`${pageName}: o piso de alpha do Dot Field é ${alpha[1]} (< 0.12) — pontos imperceptíveis`);
+      }
+      const radius = js.match(/\.arc\(\s*[^,()]+\s*,\s*[^,()]+\s*,\s*(\d+(?:\.\d+)?)\s*,/);
+      if (!radius) {
+        problems.push(`${pageName}: não achei o raio do ponto no ctx.arc`);
+      } else if (parseFloat(radius[1]) < 1.6) {
+        problems.push(`${pageName}: o raio do ponto é ${radius[1]} (< 1.6)`);
+      }
+    }
+    check(
+      NAMES_TASK4.dotfield,
+      problems.length === 0,
+      problems.join("; ") ||
+        "o Dot Field desenha com alpha de piso >= 0.12 e raio >= 1.6 nas duas páginas",
+    );
+  }
+
+  // (4) toggle PT|EN: re-decodifica o título e atualiza a URL sem recarregar
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const js = inlineScripts(readFileSync(pagePath, "utf8"));
+      const handler = js.match(
+        /getElementById\(\s*["']lang-toggle["']\s*\)\.addEventListener\(\s*["']click["']\s*,\s*function\s*\([^)]*\)\s*\{([\s\S]*?)\}\);/,
+      );
+      if (!handler) {
+        problems.push(`${pageName}: não achei o handler de click do #lang-toggle`);
+        continue;
+      }
+      const body = handler[1];
+      if (!/\bdecode\(/.test(body)) {
+        problems.push(`${pageName}: o handler não re-decodifica o título (sem chamada de decode)`);
+      }
+      if (!/history\.replaceState/.test(body)) {
+        problems.push(`${pageName}: o handler não atualiza a URL sem recarregar (sem history.replaceState)`);
+      }
+      if (/location\.search\s*=/.test(body)) {
+        problems.push(`${pageName}: o handler recarrega a página (location.search =)`);
+      }
+    }
+    check(
+      NAMES_TASK4.toggle,
+      problems.length === 0,
+      problems.join("; ") ||
+        "o toggle PT|EN chama decode no título e mantém ?lang via history.replaceState, sem reload, nas duas páginas",
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -351,13 +518,13 @@ if (argv.length === 0) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task4]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task4]");
   process.exitCode = 2;
 }
 
