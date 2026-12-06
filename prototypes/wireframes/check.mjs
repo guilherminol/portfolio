@@ -10,8 +10,9 @@
 //   node prototypes/wireframes/check.mjs --task1  → asserções da tarefa 1
 //   node prototypes/wireframes/check.mjs --task2  → asserções da tarefa 2
 //   node prototypes/wireframes/check.mjs --task4  → asserções da tarefa 4 (conserto das animações)
-//   node prototypes/wireframes/check.mjs --task5  → asserções da tarefa 5 (Dot Field responsivo ao hover)
-//   (--task3 entra junto com a tarefa 3)
+//   node prototypes/wireframes/check.mjs --task6  → asserções da tarefa 6 (Dot Field membrana Kokonut)
+//   (--task3 entra junto com a tarefa 3; o modo --task5 saiu de cena na tarefa 6 —
+//    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
 // Contrato das asserções da tarefa 1:
 //   (1) index.html existe e todo <a href> dele aponta para arquivo existente
@@ -77,18 +78,30 @@ const NAMES_TASK4 = {
     "task4: lang toggle re-decodes the title and rewrites ?lang via history.replaceState without page reload in both hero pages",
 };
 
-// Contrato das asserções da tarefa 5 (Dot Field responsivo ao hover — achado
-// do dono na validação, demo Kokonut: os pontos perto do cursor acendem).
-// Aplicadas às DUAS páginas, hero.desktop.html e hero.mobile.html:
-//   (1) o script do Dot Field registra listener de mousemove/pointermove
-//   (2) o laço de desenho usa a posição do ponteiro — checagem de distância
-//       contra as coordenadas do ponteiro (pointer.x / pointer.y) alimentando
-//       o boost de alpha (teto 0.65) e de raio (escala no ctx.arc)
-const NAMES_TASK5 = {
-  listener:
-    "task5: dot field script registers a mousemove or pointermove listener in both hero pages",
-  proximity:
-    "task5: dot field draw loop boosts dot alpha and radius by pointer proximity (distance check against pointer coords) in both hero pages",
+// Contrato das asserções da tarefa 6 (Dot Field com comportamento de
+// membrana do demo Kokonut — achado do dono na revalidação; fonte oficial
+// MIT: kokonutui.com/r/dot-field.json). Aplicadas às DUAS páginas,
+// hero.desktop.html e hero.mobile.html. O port substitui o brilho por
+// proximidade da tarefa 5 (modo --task5 removido junto com o código que
+// avaliava); 05-red.json fica como história:
+//   (1) modelo de molas presente: constantes ANCHOR, COUPLING, DAMPING,
+//       integração em passo fixo (STEP) e arrays de deslocamento/velocidade
+//       (ox/oy/vx/vy)
+//   (2) desenho por FAIXAS DE TAMANHO com globalAlpha por faixa a partir de
+//       0.2 — e a oscilação senoidal antiga (sin(d.phase) fora de cena
+//   (3) o ponteiro transfere velocidade (POINTER_RADIUS ~72 + ganho) e o
+//       clique dispara onda de choque (pointerdown + shocks.push)
+//   (4) prefers-reduced-motion respeitado (matchMedia) e máscara radial de
+//       desvanecimento nas bordas do canvas (mask-image + radial-gradient)
+const NAMES_TASK6 = {
+  membrane:
+    "task6: dot field uses the spring membrane model — ANCHOR/COUPLING/DAMPING, fixed STEP integration and ox/oy/vx/vy arrays — in both hero pages",
+  buckets:
+    "task6: dots render through size buckets with per-bucket globalAlpha starting at 0.2 and the old sinusoidal alpha oscillation sin(d.phase is gone in both hero pages",
+  pointer:
+    "task6: pointer swipe hands velocity to the dots (POINTER_RADIUS ~72 and gain) and pointerdown spawns a shock ring in both hero pages",
+  motion:
+    "task6: prefers-reduced-motion is respected via matchMedia and the canvas carries a radial-gradient mask edge fade in both hero pages",
 };
 
 const results = [];
@@ -213,7 +226,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task4: runTask4, task5: runTask5 };
+const MODES = { task1: runTask1, task2: runTask2, task4: runTask4, task6: runTask6 };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -452,6 +465,9 @@ function runTask4() {
   }
 
   // (3) Dot Field perceptível: alpha de piso ≥ 0.12 e raio ≥ 1.6
+  //     (mecanismo antigo: var a = base + amp * (...) + raio literal no
+  //     ctx.arc; mecanismo da membrana (tarefa 6): globalAlpha por faixa +
+  //     maxRadius = spacing * fator)
   {
     const problems = [];
     for (const pageName of HERO_PAGES) {
@@ -461,17 +477,26 @@ function runTask4() {
         continue;
       }
       const js = inlineScripts(readFileSync(pagePath, "utf8"));
-      const alpha = js.match(/var\s+a\s*=\s*(\d+(?:\.\d+)?)\s*\+\s*(\d+(?:\.\d+)?)\s*\*\s*\(/);
-      if (!alpha) {
-        problems.push(`${pageName}: não achei a expressão de alpha do Dot Field (var a = base + amp * ...)`);
-      } else if (parseFloat(alpha[1]) < 0.12) {
-        problems.push(`${pageName}: o piso de alpha do Dot Field é ${alpha[1]} (< 0.12) — pontos imperceptíveis`);
+      const alphaOld = js.match(/var\s+a\s*=\s*(\d+(?:\.\d+)?)\s*\+\s*(\d+(?:\.\d+)?)\s*\*\s*\(/);
+      const alphaNew = js.match(/globalAlpha\s*=\s*(\d+(?:\.\d+)?)\s*\+/);
+      const floor = alphaOld ? parseFloat(alphaOld[1]) : alphaNew ? parseFloat(alphaNew[1]) : null;
+      if (floor === null) {
+        problems.push(`${pageName}: não achei a expressão de alpha do Dot Field (var a = base + amp * ... ou globalAlpha = base + ...)`);
+      } else if (floor < 0.12) {
+        problems.push(`${pageName}: o piso de alpha do Dot Field é ${floor} (< 0.12) — pontos imperceptíveis`);
       }
-      const radius = js.match(/\.arc\(\s*[^,()]+\s*,\s*[^,()]+\s*,\s*(\d+(?:\.\d+)?)\s*,/);
-      if (!radius) {
-        problems.push(`${pageName}: não achei o raio do ponto no ctx.arc`);
-      } else if (parseFloat(radius[1]) < 1.6) {
-        problems.push(`${pageName}: o raio do ponto é ${radius[1]} (< 1.6)`);
+      const radiusOld = js.match(/\.arc\(\s*[^,()]+\s*,\s*[^,()]+\s*,\s*(\d+(?:\.\d+)?)\s*,/);
+      const gapNew = js.match(/\bSPACING\s*=\s*(\d+(?:\.\d+)?)/);
+      const factorNew = js.match(/maxRadius\s*=\s*\w[\w.]*\s*\*\s*(\d+(?:\.\d+)?)/);
+      const radius = radiusOld
+        ? parseFloat(radiusOld[1])
+        : gapNew && factorNew
+          ? parseFloat(gapNew[1]) * parseFloat(factorNew[1])
+          : null;
+      if (radius === null) {
+        problems.push(`${pageName}: não achei o raio do ponto (ctx.arc literal ou maxRadius = spacing * fator)`);
+      } else if (radius < 1.6) {
+        problems.push(`${pageName}: o raio do ponto é ${radius} (< 1.6)`);
       }
     }
     check(
@@ -520,47 +545,23 @@ function runTask4() {
 }
 
 // ---------------------------------------------------------------------------
-// Tarefa 5 — Dot Field responsivo ao hover (achado do dono na validação,
-// demo Kokonut: os pontos perto do cursor acendem). Aplicado às DUAS páginas.
+// Tarefa 6 — Dot Field com comportamento de membrana do demo Kokonut (achado
+// do dono na revalidação; fonte oficial MIT: kokonutui.com/r/dot-field.json).
+// Aplicado às DUAS páginas. O brilho por proximidade da tarefa 5 saiu de
+// cena junto com o modo que o avaliava.
 // ---------------------------------------------------------------------------
 
 // Extrai o corpo da função startDotField do JS embutido da página — é o
 // escopo do Dot Field. O mousemove do dock e da etiqueta do agente não pode
-// valer como listener do canvas (por isso o recorte, não a página inteira).
+// valer como mecanismo do canvas (por isso o recorte, não a página inteira).
 function dotFieldBody(js) {
   const m = js.match(/function\s+startDotField\s*\([^)]*\)\s*\{([\s\S]*?)\n {6}\}/);
   return m ? m[1] : "";
 }
 
-function runTask5() {
-  // (1) o script do Dot Field registra listener de mousemove/pointermove
-  {
-    const problems = [];
-    for (const pageName of HERO_PAGES) {
-      const pagePath = join(HERE, pageName);
-      if (!existsSync(pagePath)) {
-        problems.push(`${pageName} não existe`);
-        continue;
-      }
-      const body = dotFieldBody(inlineScripts(readFileSync(pagePath, "utf8")));
-      if (body === "") {
-        problems.push(`${pageName}: não achei a função startDotField no script embutido`);
-      } else if (!/addEventListener\(\s*["'](mousemove|pointermove)["']/.test(body)) {
-        problems.push(
-          `${pageName}: o script do Dot Field não registra listener de mousemove/pointermove — os pontos não respondem ao cursor`,
-        );
-      }
-    }
-    check(
-      NAMES_TASK5.listener,
-      problems.length === 0,
-      problems.join("; ") ||
-        "o script do Dot Field registra listener de mousemove/pointermove nas duas páginas",
-    );
-  }
-
-  // (2) o laço de desenho usa o ponteiro: checagem de distância contra as
-  // coordenadas do ponteiro alimentando o boost de alpha e de raio
+function runTask6() {
+  // (1) modelo de molas: constantes de mola, passo fixo e arrays de
+  //     deslocamento/velocidade dentro do escopo do Dot Field
   {
     const problems = [];
     for (const pageName of HERO_PAGES) {
@@ -576,24 +577,24 @@ function runTask5() {
       }
       const checks = [
         {
-          ok: /pointer\s*\.\s*x/.test(body) && /pointer\s*\.\s*y/.test(body),
-          why: "o laço de desenho não referencia as coordenadas do ponteiro (pointer.x / pointer.y)",
+          ok: /\bANCHOR\s*=\s*\d/.test(body),
+          why: "sem constante ANCHOR — a mola de volta ao repouso não existe",
         },
         {
-          ok: /Math\.(sqrt|hypot)\s*\(/.test(body),
-          why: "não há checagem de distância contra o ponteiro no laço de desenho",
+          ok: /\bCOUPLING\s*=\s*\d/.test(body),
+          why: "sem constante COUPLING — os pontos não se acoplam aos 4 vizinhos (a perturbação não viaja como onda)",
         },
         {
-          ok: /<\s*140\b/.test(body),
-          why: "não há raio de alcance do hover (~140px) no cálculo de proximidade",
+          ok: /\bDAMPING\s*=\s*\d/.test(body),
+          why: "sem constante DAMPING — o movimento não perde velocidade",
         },
         {
-          ok: /0\.65/.test(body),
-          why: "o alpha não sobe por proximidade (teto de 0.65 ausente no cálculo)",
+          ok: /\bSTEP\s*=\s*1\s*\/\s*120\b/.test(body),
+          why: "sem integração em passo fixo (STEP = 1/120 s)",
         },
         {
-          ok: /ctx\.scale\(\s*\w[\w.]*\s*,\s*\w[\w.]*\s*\)[\s\S]{0,200}ctx\.arc/.test(body),
-          why: "o raio do ponto não cresce por proximidade (sem escala aplicada ao ctx.arc)",
+          ok: /\box\b/.test(body) && /\boy\b/.test(body) && /\bvx\b/.test(body) && /\bvy\b/.test(body),
+          why: "sem arrays de deslocamento/velocidade (ox/oy/vx/vy) — os pontos não se deslocam do repouso",
         },
       ];
       for (const c of checks) {
@@ -601,10 +602,128 @@ function runTask5() {
       }
     }
     check(
-      NAMES_TASK5.proximity,
+      NAMES_TASK6.membrane,
       problems.length === 0,
       problems.join("; ") ||
-        "o laço de desenho usa a posição do ponteiro: distância contra pointer.x/pointer.y alimenta o boost de alpha (0.65) e de raio nas duas páginas",
+        "o Dot Field usa o modelo de molas: ANCHOR/COUPLING/DAMPING, passo fixo STEP = 1/120 e arrays ox/oy/vx/vy nas duas páginas",
+    );
+  }
+
+  // (2) desenho por faixas de tamanho com globalAlpha a partir de 0.2 —
+  //     e a oscilação senoidal antiga fora de cena
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const js = inlineScripts(readFileSync(pagePath, "utf8"));
+      const body = dotFieldBody(js);
+      if (body === "") {
+        problems.push(`${pageName}: não achei a função startDotField no script embutido`);
+        continue;
+      }
+      if (!/globalAlpha\s*=\s*0\.2\s*\+/.test(body)) {
+        problems.push(`${pageName}: sem globalAlpha por faixa começando em 0.2 — o desenho não é por faixas de tamanho`);
+      }
+      if (!/\bPath2D\b/.test(body)) {
+        problems.push(`${pageName}: sem Path2D — cada faixa de tamanho não é um único fill`);
+      }
+      if (!/\bBUCKETS\b/.test(body)) {
+        problems.push(`${pageName}: sem faixas de tamanho (BUCKETS) no desenho`);
+      }
+      if (/sin\(d\.phase/.test(js)) {
+        problems.push(`${pageName}: a oscilação senoidal antiga (sin(d.phase) ainda existe no script`);
+      }
+    }
+    check(
+      NAMES_TASK6.buckets,
+      problems.length === 0,
+      problems.join("; ") ||
+        "os pontos são desenhados por faixas de tamanho (Path2D + BUCKETS) com globalAlpha a partir de 0.2, sem sin(d.phase, nas duas páginas",
+    );
+  }
+
+  // (3) o ponteiro transfere velocidade (raio ~72 + ganho) e o clique
+  //     dispara onda de choque
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const body = dotFieldBody(inlineScripts(readFileSync(pagePath, "utf8")));
+      if (body === "") {
+        problems.push(`${pageName}: não achei a função startDotField no script embutido`);
+        continue;
+      }
+      const checks = [
+        {
+          ok: /\bPOINTER_RADIUS\s*=\s*7\d/.test(body),
+          why: "sem raio de alcance do swipe (POINTER_RADIUS ~72px)",
+        },
+        {
+          ok: /\bPOINTER_GAIN\s*=\s*\d/.test(body),
+          why: "sem ganho de transferência de velocidade do swipe (POINTER_GAIN)",
+        },
+        {
+          ok: /addEventListener\(\s*["']pointerdown["']/.test(body),
+          why: "sem listener de pointerdown — o clique não dispara choque",
+        },
+        {
+          ok: /shocks\.push/.test(body),
+          why: "o clique não empurra um anel de choque (shocks.push ausente)",
+        },
+        {
+          ok: /\bSHOCK_FORCE\s*=\s*\d/.test(body),
+          why: "sem força do anel de choque (SHOCK_FORCE)",
+        },
+      ];
+      for (const c of checks) {
+        if (!c.ok) problems.push(`${pageName}: ${c.why}`);
+      }
+    }
+    check(
+      NAMES_TASK6.pointer,
+      problems.length === 0,
+      problems.join("; ") ||
+        "o swipe entrega velocidade aos pontos (POINTER_RADIUS ~72 + POINTER_GAIN) e o pointerdown empurra um anel de choque (shocks.push + SHOCK_FORCE) nas duas páginas",
+    );
+  }
+
+  // (4) prefers-reduced-motion via matchMedia + máscara radial no canvas
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      const body = dotFieldBody(inlineScripts(html));
+      if (body === "") {
+        problems.push(`${pageName}: não achei a função startDotField no script embutido`);
+        continue;
+      }
+      if (!/matchMedia\(\s*["'][^"']*prefers-reduced-motion/.test(body)) {
+        problems.push(`${pageName}: sem matchMedia de prefers-reduced-motion no script do Dot Field`);
+      }
+      if (!/(mask-image|maskImage)\s*:/i.test(html) || !/radial-gradient/.test(html)) {
+        problems.push(
+          `${pageName}: o canvas não tem máscara radial de desvanecimento nas bordas (mask-image + radial-gradient)`,
+        );
+      }
+    }
+    check(
+      NAMES_TASK6.motion,
+      problems.length === 0,
+      problems.join("; ") ||
+        "prefers-reduced-motion é respeitado (matchMedia) e o canvas carrega máscara radial de borda (mask-image + radial-gradient) nas duas páginas",
     );
   }
 }
@@ -623,13 +742,13 @@ if (argv.length === 0) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task4|--task5]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task4|--task6]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task4|--task5]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task4|--task6]");
   process.exitCode = 2;
 }
 

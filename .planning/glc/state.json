@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-06T18:20:56.000Z",
+  "updated_at": "2026-12-06T18:38:12.718Z",
   "position": {
     "unit": "figma-wireframes",
-    "task": 4,
+    "task": 5,
     "status": "executing",
     "base": "6465bda7e0717b99baeabbc1c88e099d717e51a0"
   },
@@ -19,14 +19,15 @@
         "answer": "Sim",
         "recorded_at": "2026-12-06T11:35:30-03:00"
       },
-      "tasks_total": 5,
-      "tasks_done": 4,
+      "tasks_total": 6,
+      "tasks_done": 5,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(figma-wireframes): scaffold foundation (content.js, index, approvals)",
         "feat(figma-wireframes): hero wireframes desktop and mobile",
         "fix(figma-wireframes): hero animation visibility and dock magnification",
         "fix(figma-wireframes): interactive dot field on hover",
+        "fix(figma-wireframes): dot field membrane behavior from kokonut demo",
         "feat(figma-wireframes): remaining dobras and neutral modal wireframes"
       ]
     }
@@ -55,13 +56,19 @@
       "title": "Dot Field responsivo ao hover — o cursor acende os pontos próximos (demo Kokonut)",
       "commit_message": "fix(figma-wireframes): interactive dot field on hover",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-06",
+      "title": "Port do modelo físico do DotField Kokonut para os dois hero pages (script comum, file://)",
+      "commit_message": "fix(figma-wireframes): dot field membrane behavior from kokonut demo",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-06T18:20:40.521Z",
+    "last_run": "2026-12-06T18:37:44.878Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 13
+    "pass_count": 15
   },
   "baseline_red": null,
   "velocity": {

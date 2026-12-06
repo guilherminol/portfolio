@@ -35,6 +35,16 @@
     .thinking-dot { animation: thinking-blink 1.4s ease-in-out infinite; }
     .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
     .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+    /* H1D Dot Field — tinta cinza neutra fixa (o halftone lê a cor do canvas)
+       e máscara radial: desvanece nas bordas e acalma o centro, onde o
+       conteúdo senta (duas camadas de máscara compostas por interseção) */
+    #dot-field {
+      color: #d4d4d4;
+      -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 40%, transparent 100%), radial-gradient(ellipse 34% 22% at 50% 50%, rgba(0, 0, 0, 0.35), #000 100%);
+      -webkit-mask-composite: source-in;
+      mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 40%, transparent 100%), radial-gradient(ellipse 34% 22% at 50% 50%, rgba(0, 0, 0, 0.35), #000 100%);
+      mask-composite: intersect;
+    }
   </style>
 </head>
 <body class="bg-neutral-950 text-neutral-300 antialiased">
@@ -195,69 +205,503 @@
         requestAnimationFrame(step);
       }
 
-      // H1D Dot Field — pontos cinza com brilho oscilante (perceptível, sem
-      // virar show de luz: piso de alpha 0.12, teto 0.40, raio 1.8px) e
-      // responsivos ao hover (demo Kokonut): o cursor acende os pontos
-      // próximos — alpha até 0.65 e raio até ~3px, com queda suave
+      // H1D Dot Field — membrana de molas (port do DotField do demo Kokonut,
+      // kokonutui.com/r/dot-field.json, MIT): cada ponto é uma mola presa ao
+      // repouso e acoplada aos 4 vizinhos. O swipe transfere velocidade (o
+      // rastro abre em V), o clique dispara uma onda de choque, o desenho é
+      // por faixas de tamanho sobre um halftone de ruído e a física dorme
+      // quando o campo assenta. Passo fixo de 1/120 s.
       function startDotField(canvas) {
         var ctx = canvas.getContext("2d");
-        var dots = [];
-        var pointer = null; // posição do cursor relativa ao canvas (hover)
-        function build() {
-          canvas.width = canvas.offsetWidth;
-          canvas.height = canvas.offsetHeight;
-          dots = [];
-          var gap = 30;
-          for (var y = gap / 2; y < canvas.height; y += gap) {
-            for (var x = gap / 2; x < canvas.width; x += gap) {
-              dots.push({ x: x, y: y, phase: Math.random() * Math.PI * 2, speed: 0.4 + Math.random() * 0.8 });
+        var root = canvas.parentElement || canvas;
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // Constantes do modelo — unidades por segundo, do demo Kokonut
+        var SPACING = 16;         // distância entre pontos (px)
+        var NOISE_SCALE = 240;    // largura de um claro/escuro do halftone (px)
+        var NOISE_SPEED = 0.07;   // deriva do halftone no tempo
+        var TONE_STEP = 3;        // o ruído é amostrado a cada 3º ponto
+        var IDLE_FRAME_MS = 33;   // a deriva ociosa basta a ~30 fps
+        var ANCHOR = 26;          // mola de volta ao repouso
+        var COUPLING = 340;       // acoplamento com os 4 vizinhos: a perturbação viaja como onda
+        var DAMPING = 2.4;        // perda de velocidade
+        var STEP = 1 / 120;       // passo fixo da física (igual em qualquer taxa de quadros)
+        var POINTER_RADIUS = 72;  // alcance do swipe (px)
+        var POINTER_GAIN = 14;    // fração da velocidade entregue por segundo
+        var POINTER_MAX_SPEED = 2600; // swipe mais rápido contado (px/s)
+        var POINTER_PART = 0.45;  // parte do swipe que empurra de lado — o rastro abre em V
+        var SHOCK_SPEED = 620;    // velocidade do anel do clique (px/s)
+        var SHOCK_WIDTH = 34;     // espessura do anel (px)
+        var SHOCK_FORCE = 5200;   // força do empurrão
+        var SHOCK_LIFE = 1.3;     // vida do anel (s)
+        var MAX_SHOCKS = 3;       // ondas simultâneas
+        var COMPRESSION_GAIN = 3; // ponto comprimido cresce, esticado encolhe
+        var BUCKETS = 10;         // faixas de tamanho; cada faixa é um path
+        var REST_SPEED = 2;       // abaixo disso o campo assenta e dorme
+        var REST_OFFSET = 0.15;
+
+        var size = { width: 0, height: 0, color: "" };
+        var noise = createNoise(7);
+        var field = createField(0, 0, SPACING);
+        var pointer = { x: 0, y: 0, lastX: 0, lastY: 0, inside: false };
+        var shocks = [];
+        var time = 0, last = 0, lastTone = 0, carry = 0;
+        var stirring = false, awake = false, raf = 0, visible = true;
+
+        // Ruído gradiente 3D com semente (Perlin melhorado), ~-1 a 1 — a
+        // mesma página abre sempre no mesmo padrão de halftone.
+        function createNoise(seedValue) {
+          var p = [];
+          var perm = new Uint8Array(512);
+          var i, j, tmp;
+          var state = seedValue >>> 0 || 1;
+          function random() {
+            state = (state * 1664525 + 1013904223) >>> 0;
+            return state / 4294967296;
+          }
+          for (i = 0; i < 256; i++) p[i] = i;
+          for (i = 255; i > 0; i--) {
+            j = Math.floor(random() * (i + 1));
+            tmp = p[i]; p[i] = p[j]; p[j] = tmp;
+          }
+          for (i = 0; i < 512; i++) perm[i] = p[i & 255];
+          function fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+          function lerp(a, b, t) { return a + (b - a) * t; }
+          function grad(hash, x, y, z) {
+            var h = hash & 15;
+            var u = h < 8 ? x : y;
+            var v = z;
+            if (h < 4) v = y;
+            else if (h === 12 || h === 14) v = x;
+            return ((h & 1) === 0 ? u : -u) + ((h & 2) === 0 ? v : -v);
+          }
+          return function (x, y, z) {
+            var X = Math.floor(x) & 255;
+            var Y = Math.floor(y) & 255;
+            var Z = Math.floor(z) & 255;
+            var fx = x - Math.floor(x);
+            var fy = y - Math.floor(y);
+            var fz = z - Math.floor(z);
+            var u = fade(fx);
+            var v = fade(fy);
+            var w = fade(fz);
+            var A = perm[X] + Y;
+            var AA = perm[A] + Z;
+            var AB = perm[A + 1] + Z;
+            var B = perm[X + 1] + Y;
+            var BA = perm[B] + Z;
+            var BB = perm[B + 1] + Z;
+            return lerp(
+              lerp(
+                lerp(grad(perm[AA], fx, fy, fz), grad(perm[BA], fx - 1, fy, fz), u),
+                lerp(grad(perm[AB], fx, fy - 1, fz), grad(perm[BB], fx - 1, fy - 1, fz), u),
+                v
+              ),
+              lerp(
+                lerp(
+                  grad(perm[AA + 1], fx, fy, fz - 1),
+                  grad(perm[BA + 1], fx - 1, fy, fz - 1),
+                  u
+                ),
+                lerp(
+                  grad(perm[AB + 1], fx, fy - 1, fz - 1),
+                  grad(perm[BB + 1], fx - 1, fy - 1, fz - 1),
+                  u
+                ),
+                v
+              ),
+              w
+            );
+          };
+        }
+
+        // A malha de pontos e o estado de cada mola, em arrays planos. Um
+        // ponto a mais por borda: a membrana não mostra moldura.
+        function createField(width, height, spacing) {
+          var cols = Math.ceil(width / spacing) + 3;
+          var rows = Math.ceil(height / spacing) + 3;
+          var n = cols * rows;
+          return {
+            cols: cols,
+            rows: rows,
+            spacing: spacing,
+            originX: (width - (cols - 1) * spacing) / 2,
+            originY: (height - (rows - 1) * spacing) / 2,
+            tone: new Float32Array(n),
+            coarse: new Float32Array(
+              (Math.ceil((cols - 1) / TONE_STEP) + 1) * (Math.ceil((rows - 1) / TONE_STEP) + 1)
+            ),
+            ox: new Float32Array(n),
+            oy: new Float32Array(n),
+            vx: new Float32Array(n),
+            vy: new Float32Array(n),
+            ax: new Float32Array(n),
+            ay: new Float32Array(n),
+          };
+        }
+
+        // O halftone em repouso: o ruído é suave na escala de NOISE_SCALE px,
+        // então é amostrado a cada TONE_STEP-ésimo ponto e interpolado no
+        // meio — um nono do custo de amostrar ponto a ponto.
+        function sampleTone(moment) {
+          var cols = field.cols, rows = field.rows;
+          var tone = field.tone, coarse = field.coarse;
+          var z = moment * NOISE_SPEED;
+          var step = SPACING * TONE_STEP;
+          var coarseCols = Math.ceil((cols - 1) / TONE_STEP) + 1;
+          var coarseRows = Math.ceil((rows - 1) / TONE_STEP) + 1;
+          for (var j = 0; j < coarseRows; j++) {
+            var ny = (field.originY + j * step) / NOISE_SCALE;
+            for (var i = 0; i < coarseCols; i++) {
+              var nx = (field.originX + i * step) / NOISE_SCALE;
+              var n = noise(nx, ny, z) * 0.75 + noise(nx * 2.1 + 9.3, ny * 2.1 + 3.7, z * 1.3) * 0.25;
+              coarse[j * coarseCols + i] = Math.min(1, Math.max(0, 0.5 + n * 1.1));
+            }
+          }
+          for (j = 0; j < rows; j++) {
+            var cj = Math.min(Math.floor(j / TONE_STEP), coarseRows - 2);
+            var fy = j / TONE_STEP - cj;
+            for (i = 0; i < cols; i++) {
+              var ci = Math.min(Math.floor(i / TONE_STEP), coarseCols - 2);
+              var fx = i / TONE_STEP - ci;
+              var a = cj * coarseCols + ci;
+              var top = coarse[a] + (coarse[a + 1] - coarse[a]) * fx;
+              var bottom = coarse[a + coarseCols] + (coarse[a + coarseCols + 1] - coarse[a + coarseCols]) * fx;
+              tone[j * cols + i] = top + (bottom - top) * fy;
             }
           }
         }
-        // Coordenadas do cursor relativas ao canvas — o getBoundingClientRect
-        // cobre o canvas dentro do container centralizado de 1440px
-        window.addEventListener("mousemove", function (e) {
-          var rect = canvas.getBoundingClientRect();
-          pointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-        }, { passive: true });
-        document.documentElement.addEventListener("mouseleave", function () {
-          pointer = null;
-        });
-        var t = 0;
-        function frame() {
-          t += 0.022;
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          for (var i = 0; i < dots.length; i++) {
-            var d = dots[i];
-            var a = 0.12 + 0.28 * (0.5 + 0.5 * Math.sin(d.phase + t * d.speed));
-            var boost = 1;
-            // Proximidade do cursor: alcance de 140px com queda suave
-            // (smoothstep) — transição gradual, não binária
-            if (pointer) {
-              var dx = d.x - pointer.x;
-              var dy = d.y - pointer.y;
-              var dist = Math.sqrt(dx * dx + dy * dy);
-              if (dist < 140) {
-                var f = 1 - dist / 140;
-                f = f * f * (3 - 2 * f);
-                a = a + (0.65 - a) * f;
-                boost = 1 + (3 / 1.8 - 1) * f;
+
+        // Soma dos 4 vizinhos; fora da borda conta como ponto parado.
+        function neighbours(values, i, j) {
+          var cols = field.cols, rows = field.rows;
+          var k = j * cols + i;
+          var sum = 0;
+          if (i > 0) sum += values[k - 1];
+          if (i < cols - 1) sum += values[k + 1];
+          if (j > 0) sum += values[k - cols];
+          if (j < rows - 1) sum += values[k + cols];
+          return sum;
+        }
+
+        // Força de mola em cada ponto: volta ao repouso, persegue os
+        // vizinhos, perde velocidade.
+        function accelerate() {
+          var cols = field.cols, rows = field.rows;
+          var ox = field.ox, oy = field.oy, vx = field.vx, vy = field.vy, ax = field.ax, ay = field.ay;
+          for (var j = 0; j < rows; j++) {
+            for (var i = 0; i < cols; i++) {
+              var k = j * cols + i;
+              ax[k] += -ANCHOR * ox[k] + COUPLING * (neighbours(ox, i, j) - 4 * ox[k]) - DAMPING * vx[k];
+              ay[k] += -ANCHOR * oy[k] + COUPLING * (neighbours(oy, i, j) - 4 * oy[k]) - DAMPING * vy[k];
+            }
+          }
+        }
+
+        // Um anel viajando para fora de cada clique, empurrando os pontos
+        // que cruza. Só as linhas e colunas que a caixa do anel toca.
+        function applyShocks() {
+          var cols = field.cols, rows = field.rows;
+          var ax = field.ax, ay = field.ay;
+          for (var s = 0; s < shocks.length; s++) {
+            var shock = shocks[s];
+            var reach = shock.age * SHOCK_SPEED;
+            var fade = 1 - shock.age / SHOCK_LIFE;
+            var force = SHOCK_FORCE * fade * fade;
+            var outer = reach + SHOCK_WIDTH;
+            var inner = Math.max(0, reach - SHOCK_WIDTH);
+            var i0 = Math.max(0, Math.floor((shock.x - outer - field.originX) / SPACING));
+            var i1 = Math.min(cols - 1, Math.ceil((shock.x + outer - field.originX) / SPACING));
+            var j0 = Math.max(0, Math.floor((shock.y - outer - field.originY) / SPACING));
+            var j1 = Math.min(rows - 1, Math.ceil((shock.y + outer - field.originY) / SPACING));
+            for (var j = j0; j <= j1; j++) {
+              var dy = field.originY + j * SPACING - shock.y;
+              for (var i = i0; i <= i1; i++) {
+                var dx = field.originX + i * SPACING - shock.x;
+                var dist = Math.hypot(dx, dy);
+                if (dist < inner || dist > outer || dist === 0) continue;
+                var band = 1 - Math.abs(dist - reach) / SHOCK_WIDTH;
+                var k = j * cols + i;
+                ax[k] += (dx / dist) * force * band;
+                ay[k] += (dy / dist) * force * band;
               }
             }
-            ctx.fillStyle = "rgba(212, 212, 212, " + a.toFixed(3) + ")";
-            ctx.save();
-            ctx.translate(d.x, d.y);
-            ctx.scale(boost, boost);
-            ctx.beginPath();
-            ctx.arc(0, 0, 1.8, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
           }
-          requestAnimationFrame(frame);
         }
-        build();
-        window.addEventListener("resize", build);
-        requestAnimationFrame(frame);
+
+        // O ponteiro entrega parte da sua velocidade aos pontos perto do
+        // caminho desde o quadro anterior. Deriva lenta mal mexe; swipe
+        // rápido arrasta uma faixa da membrana e as molas viram isso em rastro.
+        function applyPointer(dt) {
+          var segX = pointer.x - pointer.lastX;
+          var segY = pointer.y - pointer.lastY;
+          pointer.lastX = pointer.x;
+          pointer.lastY = pointer.y;
+          var length = Math.hypot(segX, segY);
+          if (!pointer.inside || length < 0.5 || dt <= 0) return false;
+          var speed = Math.min(length / dt, POINTER_MAX_SPEED);
+          var pvx = (segX / length) * speed;
+          var pvy = (segY / length) * speed;
+          var cols = field.cols, rows = field.rows;
+          var vx = field.vx, vy = field.vy;
+          var startX = pointer.x - segX;
+          var startY = pointer.y - segY;
+          var minX = Math.min(startX, pointer.x) - POINTER_RADIUS;
+          var maxX = Math.max(startX, pointer.x) + POINTER_RADIUS;
+          var minY = Math.min(startY, pointer.y) - POINTER_RADIUS;
+          var maxY = Math.max(startY, pointer.y) + POINTER_RADIUS;
+          var i0 = Math.max(0, Math.floor((minX - field.originX) / SPACING));
+          var i1 = Math.min(cols - 1, Math.ceil((maxX - field.originX) / SPACING));
+          var j0 = Math.max(0, Math.floor((minY - field.originY) / SPACING));
+          var j1 = Math.min(rows - 1, Math.ceil((maxY - field.originY) / SPACING));
+          var lengthSq = length * length;
+          var gain = Math.min(1, POINTER_GAIN * dt);
+          for (var j = j0; j <= j1; j++) {
+            var py = field.originY + j * SPACING;
+            for (var i = i0; i <= i1; i++) {
+              var px = field.originX + i * SPACING;
+              // Distância do ponto ao segmento do swipe.
+              var t = Math.min(1, Math.max(0, ((px - startX) * segX + (py - startY) * segY) / lengthSq));
+              var awayX = px - startX - segX * t;
+              var awayY = py - startY - segY * t;
+              var dist = Math.hypot(awayX, awayY);
+              if (dist >= POINTER_RADIUS) continue;
+              var falloff = 1 - dist / POINTER_RADIUS;
+              var k = j * cols + i;
+              var amount = gain * falloff * falloff;
+              var side = dist > 0 ? (speed * POINTER_PART) / dist : 0;
+              vx[k] += (pvx + awayX * side - vx[k]) * amount;
+              vy[k] += (pvy + awayY * side - vy[k]) * amount;
+            }
+          }
+          return true;
+        }
+
+        // Um passo fixo da física. Devolve se algo ainda se move.
+        function integrate(h) {
+          var ox = field.ox, oy = field.oy, vx = field.vx, vy = field.vy, ax = field.ax, ay = field.ay;
+          ax.fill(0);
+          ay.fill(0);
+          applyShocks();
+          accelerate();
+          var moving = false;
+          for (var k = 0; k < ox.length; k++) {
+            vx[k] += ax[k] * h;
+            vy[k] += ay[k] * h;
+            ox[k] += vx[k] * h;
+            oy[k] += vy[k] * h;
+            if (
+              !moving &&
+              (Math.abs(vx[k]) > REST_SPEED || Math.abs(vy[k]) > REST_SPEED ||
+                Math.abs(ox[k]) > REST_OFFSET || Math.abs(oy[k]) > REST_OFFSET)
+            ) {
+              moving = true;
+            }
+          }
+          return moving;
+        }
+
+        // Quanto a membrana está comprimida (+) ou esticada (-) num ponto.
+        function compression(i, j) {
+          var cols = field.cols, rows = field.rows;
+          var k = j * cols + i;
+          var left = i > 0 ? field.ox[k - 1] : 0;
+          var right = i < cols - 1 ? field.ox[k + 1] : 0;
+          var up = j > 0 ? field.oy[k - cols] : 0;
+          var down = j < rows - 1 ? field.oy[k + cols] : 0;
+          return -(right - left + down - up) / (2 * SPACING);
+        }
+
+        // Desenha todos os pontos. Os tamanhos são encaixados em BUCKETS
+        // faixas e cada faixa é um path: o campo inteiro vira uns poucos
+        // fills em vez de milhares. Ponto maior é um pouco mais opaco — o
+        // rastro lê-se como banda de tinta num impresso halftone.
+        function draw(moving) {
+          var cols = field.cols, rows = field.rows;
+          var tone = field.tone, ox = field.ox, oy = field.oy;
+          var maxRadius = field.spacing * 0.42;
+          var paths = [];
+          var filled = [];
+          for (var b = 0; b < BUCKETS; b++) {
+            paths.push(new Path2D());
+            filled.push(0);
+          }
+          for (var j = 0; j < rows; j++) {
+            for (var i = 0; i < cols; i++) {
+              var k = j * cols + i;
+              var amount = 0.12 + 0.6 * tone[k];
+              if (moving) amount *= 1 + COMPRESSION_GAIN * compression(i, j);
+              var bucket = Math.round(Math.min(1, Math.max(0, amount)) * (BUCKETS - 1));
+              if (bucket === 0) continue;
+              var radius = (maxRadius * bucket) / (BUCKETS - 1);
+              var x = field.originX + i * SPACING + ox[k];
+              var y = field.originY + j * SPACING + oy[k];
+              var path = paths[bucket];
+              path.moveTo(x + radius, y);
+              path.arc(x, y, radius, 0, Math.PI * 2);
+              filled[bucket] = 1;
+            }
+          }
+          ctx.clearRect(0, 0, size.width, size.height);
+          ctx.fillStyle = size.color;
+          for (b = 1; b < BUCKETS; b++) {
+            if (filled[b]) {
+              ctx.globalAlpha = 0.2 + (0.32 * b) / (BUCKETS - 1);
+              ctx.fill(paths[b]);
+            }
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        function resize() {
+          var rect = canvas.getBoundingClientRect();
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          size.width = rect.width;
+          size.height = rect.height;
+          canvas.width = Math.round(size.width * dpr);
+          canvas.height = Math.round(size.height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          size.color = getComputedStyle(canvas).color;
+          field = createField(size.width, size.height, SPACING);
+          sampleTone(time);
+          awake = false;
+        }
+
+        function physics(dt) {
+          var pushed = applyPointer(dt);
+          carry = Math.min(carry + dt, STEP * 6);
+          while (carry >= STEP) {
+            carry -= STEP;
+            for (var s = 0; s < shocks.length; s++) shocks[s].age += STEP;
+            while (shocks.length > 0 && shocks[0].age > SHOCK_LIFE) shocks.shift();
+            stirring = integrate(STEP);
+          }
+          if (!(pushed || stirring || shocks.length > 0)) {
+            // Assentou: cada ponto volta exatamente ao repouso e a física dorme.
+            field.ox.fill(0);
+            field.oy.fill(0);
+            field.vx.fill(0);
+            field.vy.fill(0);
+            awake = false;
+          }
+        }
+
+        function frame(now) {
+          raf = 0;
+          if (!visible) return;
+          var dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+          last = now;
+          time += dt;
+          var wasAwake = awake;
+          if (awake) physics(dt);
+          var toneDue = now - lastTone >= IDLE_FRAME_MS;
+          if (toneDue) {
+            sampleTone(time);
+            lastTone = now;
+          }
+          // A deriva ociosa basta a ~30 quadros por segundo; um rastro leva todos.
+          if (wasAwake || toneDue) draw(wasAwake);
+          raf = window.requestAnimationFrame(frame);
+        }
+
+        function start() {
+          if (!raf && visible && !reduceMotion) {
+            last = 0;
+            raf = window.requestAnimationFrame(frame);
+          }
+        }
+
+        function wake() {
+          if (!awake) {
+            awake = true;
+            carry = 0;
+            stirring = true;
+          }
+          start();
+        }
+
+        function redraw() {
+          resize();
+          draw(false);
+        }
+
+        function updateVisible() {
+          visible = document.visibilityState === "visible";
+          if (visible) start();
+        }
+
+        // Coordenadas do ponteiro relativas ao canvas
+        function localPoint(event) {
+          var rect = canvas.getBoundingClientRect();
+          return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        }
+
+        function onMove(event) {
+          var point = localPoint(event);
+          if (!pointer.inside) {
+            // Começa de onde o ponteiro entrou, não de onde saiu da última vez.
+            pointer.lastX = point.x;
+            pointer.lastY = point.y;
+            pointer.inside = true;
+          }
+          pointer.x = point.x;
+          pointer.y = point.y;
+          if (
+            Math.abs(pointer.x - pointer.lastX) > 0.5 ||
+            Math.abs(pointer.y - pointer.lastY) > 0.5
+          ) {
+            wake();
+          }
+        }
+
+        function onLeave() {
+          pointer.inside = false;
+        }
+
+        function onDown(event) {
+          // Clique no conteúdo (links, botões) não é para o campo; botões
+          // direito e do meio também não.
+          var target = event.target;
+          if (
+            event.button !== 0 ||
+            (target && target.closest && target.closest("a, button, input, textarea, select, label, [role='button']"))
+          ) {
+            return;
+          }
+          var point = localPoint(event);
+          pointer.x = point.x;
+          pointer.y = point.y;
+          pointer.lastX = point.x;
+          pointer.lastY = point.y;
+          pointer.inside = true;
+          shocks.push({ x: point.x, y: point.y, age: 0 });
+          if (shocks.length > MAX_SHOCKS) shocks.shift();
+          wake();
+        }
+
+        resize();
+        draw(false);
+        start();
+
+        window.addEventListener("resize", redraw);
+        document.addEventListener("visibilitychange", updateVisible);
+
+        // Conferido só com o campo na tela: se a cor mudar, o próximo quadro
+        // (ou um quadro estático, com movimento reduzido) redesenha.
+        window.setInterval(function () {
+          if (!visible) return;
+          var next = getComputedStyle(canvas).color;
+          if (next !== size.color) {
+            size.color = next;
+            if (reduceMotion) draw(false);
+          }
+        }, 500);
+
+        if (!reduceMotion) {
+          root.addEventListener("pointermove", onMove);
+          root.addEventListener("pointerleave", onLeave);
+          root.addEventListener("pointerdown", onDown);
+        }
       }
 
       // G1A Floating Dock — magnificação estilo macOS: o ícone sob o cursor
