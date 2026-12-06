@@ -1,0 +1,12 @@
+{
+  "task": 5,
+  "unit": "figma-wireframes",
+  "command": "node prototypes/wireframes/check.mjs --task5",
+  "exit_code": 1,
+  "failing": [
+    "task5: dot field script registers a mousemove or pointermove listener in both hero pages",
+    "task5: dot field draw loop boosts dot alpha and radius by pointer proximity (distance check against pointer coords) in both hero pages"
+  ],
+  "output_tail": "TAP version 13\n1..2\nnot ok 1 - task5: dot field script registers a mousemove or pointermove listener in both hero pages\n  # hero.desktop.html: o script do Dot Field não registra listener de mousemove/pointermove — os pontos não respondem ao cursor; hero.mobile.html: o script do Dot Field não registra listener de mousemove/pointermove — os pontos não respondem ao cursor\nnot ok 2 - task5: dot field draw loop boosts dot alpha and radius by pointer proximity (distance check against pointer coords) in both hero pages\n  # hero.desktop.html: o laço de desenho não referencia as coordenadas do ponteiro (pointer.x / pointer.y); hero.desktop.html: não há checagem de distância contra o ponteiro no laço de desenho; hero.desktop.html: não há raio de alcance do hover (~140px) no cálculo de proximidade; hero.desktop.html: o alpha não sobe por proximidade (teto de 0.65 ausente no cálculo); hero.desktop.html: o raio do ponto não cresce por proximidade (sem escala aplicada ao ctx.arc); hero.mobile.html: o laço de desenho não referencia as coordenadas do ponteiro (pointer.x / pointer.y); hero.mobile.html: não há checagem de distância contra o ponteiro no laço de desenho; hero.mobile.html: não há raio de alcance do hover (~140px) no cálculo de proximidade; hero.mobile.html: o alpha não sobe por proximidade (teto de 0.65 ausente no cálculo); hero.mobile.html: o raio do ponto não cresce por proximidade (sem escala aplicada ao ctx.arc)\n# tests 2\n# pass 0\n# fail 2",
+  "recorded_at": "2026-12-06T18:20:02.736Z"
+}

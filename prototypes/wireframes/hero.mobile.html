@@ -194,10 +194,13 @@
       }
 
       // H1D Dot Field — pontos cinza com brilho oscilante (perceptível, sem
-      // virar show de luz: piso de alpha 0.12, teto 0.40, raio 1.8px)
+      // virar show de luz: piso de alpha 0.12, teto 0.40, raio 1.8px) e
+      // responsivos ao hover (demo Kokonut): o cursor acende os pontos
+      // próximos — alpha até 0.65 e raio até ~3px, com queda suave
       function startDotField(canvas) {
         var ctx = canvas.getContext("2d");
         var dots = [];
+        var pointer = null; // posição do cursor relativa ao canvas (hover)
         function build() {
           canvas.width = canvas.offsetWidth;
           canvas.height = canvas.offsetHeight;
@@ -209,6 +212,15 @@
             }
           }
         }
+        // Coordenadas do cursor relativas ao canvas — o getBoundingClientRect
+        // cobre o canvas dentro do container centralizado de 1440px
+        window.addEventListener("mousemove", function (e) {
+          var rect = canvas.getBoundingClientRect();
+          pointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }, { passive: true });
+        document.documentElement.addEventListener("mouseleave", function () {
+          pointer = null;
+        });
         var t = 0;
         function frame() {
           t += 0.022;
@@ -216,10 +228,28 @@
           for (var i = 0; i < dots.length; i++) {
             var d = dots[i];
             var a = 0.12 + 0.28 * (0.5 + 0.5 * Math.sin(d.phase + t * d.speed));
+            var boost = 1;
+            // Proximidade do cursor: alcance de 140px com queda suave
+            // (smoothstep) — transição gradual, não binária
+            if (pointer) {
+              var dx = d.x - pointer.x;
+              var dy = d.y - pointer.y;
+              var dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 140) {
+                var f = 1 - dist / 140;
+                f = f * f * (3 - 2 * f);
+                a = a + (0.65 - a) * f;
+                boost = 1 + (3 / 1.8 - 1) * f;
+              }
+            }
             ctx.fillStyle = "rgba(212, 212, 212, " + a.toFixed(3) + ")";
+            ctx.save();
+            ctx.translate(d.x, d.y);
+            ctx.scale(boost, boost);
             ctx.beginPath();
-            ctx.arc(d.x, d.y, 1.8, 0, Math.PI * 2);
+            ctx.arc(0, 0, 1.8, 0, Math.PI * 2);
             ctx.fill();
+            ctx.restore();
           }
           requestAnimationFrame(frame);
         }

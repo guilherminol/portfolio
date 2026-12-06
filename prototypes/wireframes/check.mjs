@@ -10,6 +10,7 @@
 //   node prototypes/wireframes/check.mjs --task1  → asserções da tarefa 1
 //   node prototypes/wireframes/check.mjs --task2  → asserções da tarefa 2
 //   node prototypes/wireframes/check.mjs --task4  → asserções da tarefa 4 (conserto das animações)
+//   node prototypes/wireframes/check.mjs --task5  → asserções da tarefa 5 (Dot Field responsivo ao hover)
 //   (--task3 entra junto com a tarefa 3)
 //
 // Contrato das asserções da tarefa 1:
@@ -74,6 +75,20 @@ const NAMES_TASK4 = {
     "task4: dot field canvas draws with alpha floor >= 0.12 and radius >= 1.6 in both hero pages",
   toggle:
     "task4: lang toggle re-decodes the title and rewrites ?lang via history.replaceState without page reload in both hero pages",
+};
+
+// Contrato das asserções da tarefa 5 (Dot Field responsivo ao hover — achado
+// do dono na validação, demo Kokonut: os pontos perto do cursor acendem).
+// Aplicadas às DUAS páginas, hero.desktop.html e hero.mobile.html:
+//   (1) o script do Dot Field registra listener de mousemove/pointermove
+//   (2) o laço de desenho usa a posição do ponteiro — checagem de distância
+//       contra as coordenadas do ponteiro (pointer.x / pointer.y) alimentando
+//       o boost de alpha (teto 0.65) e de raio (escala no ctx.arc)
+const NAMES_TASK5 = {
+  listener:
+    "task5: dot field script registers a mousemove or pointermove listener in both hero pages",
+  proximity:
+    "task5: dot field draw loop boosts dot alpha and radius by pointer proximity (distance check against pointer coords) in both hero pages",
 };
 
 const results = [];
@@ -198,7 +213,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task4: runTask4 };
+const MODES = { task1: runTask1, task2: runTask2, task4: runTask4, task5: runTask5 };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -505,6 +520,96 @@ function runTask4() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 5 — Dot Field responsivo ao hover (achado do dono na validação,
+// demo Kokonut: os pontos perto do cursor acendem). Aplicado às DUAS páginas.
+// ---------------------------------------------------------------------------
+
+// Extrai o corpo da função startDotField do JS embutido da página — é o
+// escopo do Dot Field. O mousemove do dock e da etiqueta do agente não pode
+// valer como listener do canvas (por isso o recorte, não a página inteira).
+function dotFieldBody(js) {
+  const m = js.match(/function\s+startDotField\s*\([^)]*\)\s*\{([\s\S]*?)\n {6}\}/);
+  return m ? m[1] : "";
+}
+
+function runTask5() {
+  // (1) o script do Dot Field registra listener de mousemove/pointermove
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const body = dotFieldBody(inlineScripts(readFileSync(pagePath, "utf8")));
+      if (body === "") {
+        problems.push(`${pageName}: não achei a função startDotField no script embutido`);
+      } else if (!/addEventListener\(\s*["'](mousemove|pointermove)["']/.test(body)) {
+        problems.push(
+          `${pageName}: o script do Dot Field não registra listener de mousemove/pointermove — os pontos não respondem ao cursor`,
+        );
+      }
+    }
+    check(
+      NAMES_TASK5.listener,
+      problems.length === 0,
+      problems.join("; ") ||
+        "o script do Dot Field registra listener de mousemove/pointermove nas duas páginas",
+    );
+  }
+
+  // (2) o laço de desenho usa o ponteiro: checagem de distância contra as
+  // coordenadas do ponteiro alimentando o boost de alpha e de raio
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const body = dotFieldBody(inlineScripts(readFileSync(pagePath, "utf8")));
+      if (body === "") {
+        problems.push(`${pageName}: não achei a função startDotField no script embutido`);
+        continue;
+      }
+      const checks = [
+        {
+          ok: /pointer\s*\.\s*x/.test(body) && /pointer\s*\.\s*y/.test(body),
+          why: "o laço de desenho não referencia as coordenadas do ponteiro (pointer.x / pointer.y)",
+        },
+        {
+          ok: /Math\.(sqrt|hypot)\s*\(/.test(body),
+          why: "não há checagem de distância contra o ponteiro no laço de desenho",
+        },
+        {
+          ok: /<\s*140\b/.test(body),
+          why: "não há raio de alcance do hover (~140px) no cálculo de proximidade",
+        },
+        {
+          ok: /0\.65/.test(body),
+          why: "o alpha não sobe por proximidade (teto de 0.65 ausente no cálculo)",
+        },
+        {
+          ok: /ctx\.scale\(\s*\w[\w.]*\s*,\s*\w[\w.]*\s*\)[\s\S]{0,200}ctx\.arc/.test(body),
+          why: "o raio do ponto não cresce por proximidade (sem escala aplicada ao ctx.arc)",
+        },
+      ];
+      for (const c of checks) {
+        if (!c.ok) problems.push(`${pageName}: ${c.why}`);
+      }
+    }
+    check(
+      NAMES_TASK5.proximity,
+      problems.length === 0,
+      problems.join("; ") ||
+        "o laço de desenho usa a posição do ponteiro: distância contra pointer.x/pointer.y alimenta o boost de alpha (0.65) e de raio nas duas páginas",
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -518,13 +623,13 @@ if (argv.length === 0) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task4]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task4|--task5]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task4]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task4|--task5]");
   process.exitCode = 2;
 }
 
