@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>lab · Desktop 1440px — wireframe</title>
+  <!-- Tailwind via CDN (spec: abre por file://, sem build e sem servidor)
+       + módulo de conteúdo bilíngue em script comum. Todo texto visível
+       vem de content.js (pares { pt, en }); o idioma vem do ?lang (PT padrão).
+       Dobra 4 · L1B Minimal Cards (Cult UI) + L2B GitHub Activity (Rare UI,
+       protagonista da página: grade com revelação sutil) + L3B Browser
+       Window (Cult UI) emoldurando o home lab. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="content.js"></script>
+  <style>
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    /* G4A Thinking State — três pontos pulsando na etiqueta do agente */
+    @keyframes thinking-blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+    .thinking-dot { animation: thinking-blink 1.4s ease-in-out infinite; }
+    .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+    /* L2B GitHub Activity — células acendem em cascata sutil */
+    .activity-cell { opacity: 0.25; transition: opacity 0.3s ease; }
+    .activity-grid-on .activity-cell { opacity: 1; }
+    /* F2B herdado no home lab — ponto de status pulsando */
+    @keyframes status-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .status-dot { animation: status-pulse 2.2s ease-in-out infinite; }
+    /* Guarda: movimento reduzido desliga toda transição/animação da página */
+    @media (prefers-reduced-motion: reduce) {
+      .thinking-dot { animation: none; }
+      .activity-cell { opacity: 1; transition: none; }
+      .status-dot { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-neutral-950 text-neutral-300 antialiased">
+
+  <!-- G2A Scroll progress (default; a escolha final acontece na validação) -->
+  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-neutral-300"></div>
+
+  <!-- Página fixa de 1440px sobre fundo mais escuro (moldura do wireframe) -->
+  <div class="relative mx-auto min-h-screen w-[1440px] border-x border-neutral-800 bg-neutral-900">
+
+    <!-- G5A Header -->
+    <header class="sticky top-0 z-40 border-b border-neutral-800 bg-neutral-900/95 backdrop-blur">
+      <div class="flex h-16 items-center px-12 text-sm">
+        <div class="flex-1">
+          <span data-i18n="header.brand" class="font-semibold text-neutral-100"></span>
+        </div>
+        <div data-i18n="header.clock" class="flex-1 text-center text-xs text-neutral-500"></div>
+        <div class="flex flex-1 items-center justify-end gap-3">
+          <button id="lang-toggle" type="button"
+            class="rounded-md border border-neutral-700 px-3 py-1.5 text-xs text-neutral-200 hover:bg-neutral-800">
+            <span data-i18n="globals.langToggle"></span>
+          </button>
+          <kbd data-i18n="globals.cmdHint"
+            class="rounded-md border border-neutral-700 px-2 py-1 text-xs text-neutral-500"></kbd>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dobra 4 · Lab & Open Source -->
+    <main class="mx-auto w-full max-w-5xl px-12 pb-44 pt-16">
+      <p data-i18n="lab.eyebrow" class="text-xs uppercase tracking-widest text-neutral-500"></p>
+      <h1 data-i18n="lab.title" class="mt-3 text-4xl font-bold tracking-tight text-neutral-100"></h1>
+      <p data-i18n="lab.subtitle" class="mt-4 max-w-3xl text-base leading-relaxed text-neutral-400"></p>
+
+      <!-- L1B Minimal Cards — lista sóbria de experimentos -->
+      <section aria-labelledby="lab-experimentos">
+        <h2 id="lab-experimentos" data-i18n="lab.experimentsTitle"
+          class="mt-14 text-xs uppercase tracking-widest text-neutral-500"></h2>
+        <ul id="experimentos" class="mt-4 divide-y divide-neutral-800 rounded-xl border border-neutral-800">
+          <!-- linhas construídas pelo script a partir de lab.experiments -->
+        </ul>
+      </section>
+
+      <!-- L2B GitHub Activity — grade de contribuições ilustrativa -->
+      <section aria-labelledby="lab-atividade" class="mt-14">
+        <h2 id="lab-atividade" data-i18n="lab.activityTitle"
+          class="text-xs uppercase tracking-widest text-neutral-500"></h2>
+        <div class="mt-4 rounded-xl border border-neutral-800 p-6">
+          <div id="activity-grid" class="activity-grid grid grid-flow-col grid-rows-7 gap-[3px]">
+            <!-- células construídas pelo script (grade ilustrativa) -->
+          </div>
+        </div>
+        <p data-i18n="lab.activityCaption" class="mt-2 text-xs text-neutral-500"></p>
+      </section>
+
+      <!-- L3B Browser Window — janela mock emoldurando o home lab -->
+      <section aria-labelledby="lab-homelab" class="mt-14">
+        <h2 id="lab-homelab" data-i18n="lab.homelabTitle"
+          class="text-xs uppercase tracking-widest text-neutral-500"></h2>
+        <div class="mt-4 overflow-hidden rounded-xl border border-neutral-700 bg-neutral-900">
+          <div class="flex items-center gap-2 border-b border-neutral-800 bg-neutral-800/60 px-4 py-2.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-neutral-600" aria-hidden="true"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-neutral-600" aria-hidden="true"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-neutral-600" aria-hidden="true"></span>
+            <span data-i18n="lab.homelabUrl"
+              class="ml-3 rounded-md border border-neutral-700 bg-neutral-900 px-3 py-1 text-xs text-neutral-500"></span>
+          </div>
+          <ul id="servicos" class="divide-y divide-neutral-800 p-2">
+            <!-- serviços construídos pelo script a partir de lab.services -->
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- G1A Floating Dock — ícones como placeholders cinza (rótulos via aria-label) -->
+    <nav aria-label="dock"
+      class="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-neutral-700 bg-neutral-900/90 px-4 py-3">
+      <button type="button" data-i18n-aria="globals.dock.github"
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.linkedin"
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.email"
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.cv"
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.chat"
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+    </nav>
+
+    <!-- G3A Following Pointer + G4A Thinking State — a etiqueta do agente segue o cursor -->
+    <div id="agent-tag" data-follow="cursor"
+      class="pointer-events-none fixed left-0 top-0 z-[55] hidden items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-3.5 py-1.5 text-xs text-neutral-400">
+      <span class="flex gap-1" aria-hidden="true">
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+      </span>
+      <span data-i18n="globals.buildingContext"></span>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      // ?lang — PT é o padrão; a troca PT | EN reescreve o ?lang da URL
+      var params = new URLSearchParams(location.search);
+      var lang = params.get("lang") === "en" ? "en" : "pt";
+
+      // Guarda de movimento reduzido: desliga as animações da página
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function resolveKey(path) {
+        var node = window.CONTENT;
+        var parts = path.split(".");
+        for (var i = 0; i < parts.length; i++) {
+          if (node == null) return null;
+          node = node[parts[i]];
+        }
+        return node;
+      }
+
+      function applyContent() {
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var pair = resolveKey(nodes[i].getAttribute("data-i18n"));
+          if (pair && typeof pair[lang] === "string") nodes[i].textContent = pair[lang];
+        }
+        var labelled = document.querySelectorAll("[data-i18n-aria]");
+        for (var j = 0; j < labelled.length; j++) {
+          var p = resolveKey(labelled[j].getAttribute("data-i18n-aria"));
+          if (p && typeof p[lang] === "string") {
+            labelled[j].setAttribute("aria-label", p[lang]);
+            labelled[j].setAttribute("title", p[lang]);
+          }
+        }
+        document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
+      }
+
+      // L1B Minimal Cards — uma linha por experimento
+      function fillExperiments() {
+        var host = document.getElementById("experimentos");
+        var experiments = resolveKey("lab.experiments") || [];
+        host.textContent = "";
+        experiments.forEach(function (exp) {
+          var li = document.createElement("li");
+          li.className = "flex items-center justify-between gap-6 px-5 py-4";
+          var left = document.createElement("div");
+          var name = document.createElement("p");
+          name.className = "text-sm font-semibold text-neutral-100";
+          name.textContent = exp.name[lang];
+          var desc = document.createElement("p");
+          desc.className = "mt-1 text-sm text-neutral-400";
+          desc.textContent = exp.desc[lang];
+          left.appendChild(name);
+          left.appendChild(desc);
+          var stack = document.createElement("span");
+          stack.className = "whitespace-nowrap rounded-md border border-neutral-700 px-2.5 py-1 text-xs text-neutral-400";
+          stack.textContent = exp.stack[lang];
+          li.appendChild(left);
+          li.appendChild(stack);
+          host.appendChild(li);
+        });
+      }
+
+      // L2B GitHub Activity — grade ilustrativa com brilho pseudoaleatório
+      // (semente fixa: a página abre sempre com o mesmo padrão)
+      function fillActivity() {
+        var grid = document.getElementById("activity-grid");
+        grid.textContent = "";
+        var COLS = 30, ROWS = 7;
+        var state = 42; // semente
+        function random() {
+          state = (state * 1103515245 + 12345) % 2147483648;
+          return state / 2147483648;
+        }
+        var TONES = ["bg-neutral-900", "bg-neutral-700", "bg-neutral-600", "bg-neutral-400", "bg-neutral-200"];
+        for (var c = 0; c < COLS; c++) {
+          for (var r = 0; r < ROWS; r++) {
+            var cell = document.createElement("span");
+            var level = Math.floor(random() * 5);
+            cell.className = "activity-cell h-[10px] w-[10px] rounded-[2px] " + TONES[level];
+            grid.appendChild(cell);
+          }
+        }
+        if (reduceMotion) {
+          grid.classList.add("activity-grid-on");
+          return;
+        }
+        // Revelação sutil: a grade inteira acende quando entra na viewport
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            grid.classList.add("activity-grid-on");
+            observer.disconnect();
+          });
+        }, { threshold: 0.3 });
+        observer.observe(grid);
+      }
+
+      // L3B Browser Window — serviços do home lab com status
+      function fillServices() {
+        var host = document.getElementById("servicos");
+        var services = resolveKey("lab.services") || [];
+        host.textContent = "";
+        services.forEach(function (service) {
+          var li = document.createElement("li");
+          li.className = "flex items-center justify-between px-4 py-2.5";
+          var left = document.createElement("span");
+          left.className = "flex items-center gap-2.5 text-sm text-neutral-200";
+          var dot = document.createElement("span");
+          dot.className = "status-dot h-2 w-2 rounded-full bg-neutral-300";
+          dot.setAttribute("aria-hidden", "true");
+          left.appendChild(dot);
+          left.appendChild(document.createTextNode(service.name[lang]));
+          var status = document.createElement("span");
+          status.className = "text-xs text-neutral-500";
+          status.textContent = service.status[lang];
+          li.appendChild(left);
+          li.appendChild(status);
+          host.appendChild(li);
+        });
+      }
+
+      function renderDynamic() {
+        fillExperiments();
+        fillActivity();
+        fillServices();
+      }
+
+      // Troca PT | EN no lugar: re-aplica o conteúdo e mantém o ?lang na URL
+      document.getElementById("lang-toggle").addEventListener("click", function () {
+        lang = lang === "pt" ? "en" : "pt";
+        params.set("lang", lang);
+        history.replaceState(null, "", "?" + params.toString());
+        applyContent();
+        renderDynamic();
+      });
+
+      // G2A Scroll progress — barra fina no topo
+      var bar = document.getElementById("scroll-progress");
+      function onScroll() {
+        var doc = document.documentElement;
+        var max = doc.scrollHeight - doc.clientHeight;
+        bar.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0) + "%";
+      }
+      document.addEventListener("scroll", onScroll, { passive: true });
+
+      applyContent();
+      renderDynamic();
+      onScroll();
+
+      // G3A Following Pointer — a etiqueta segue o cursor (desktop)
+      var tag = document.getElementById("agent-tag");
+      if (tag && tag.getAttribute("data-follow") === "cursor") {
+        document.addEventListener("mousemove", function (e) {
+          tag.style.display = "flex";
+          tag.style.left = e.clientX + 18 + "px";
+          tag.style.top = e.clientY + 18 + "px";
+        }, { passive: true });
+      }
+
+      if (reduceMotion) {
+        var dots = document.querySelectorAll(".thinking-dot");
+        for (var i = 0; i < dots.length; i++) dots[i].style.animation = "none";
+      }
+    })();
+  </script>
+</body>
+</html>

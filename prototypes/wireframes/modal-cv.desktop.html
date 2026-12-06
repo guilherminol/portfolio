@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>modal-cv · Desktop 1440px — wireframe</title>
+  <!-- Tailwind via CDN (spec: abre por file://, sem build e sem servidor)
+       + módulo de conteúdo bilíngue em script comum. Todo texto visível
+       vem de content.js (pares { pt, en }); o idioma vem do ?lang (PT padrão).
+       Modal da Fase 2 · gerador de CV aberto — estrutura cinza neutra, SEM
+       kit definido (CHOICES.md, Em aberto). Diálogo centrado no desktop. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="content.js"></script>
+  <style>
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    /* G4A Thinking State — três pontos pulsando na etiqueta do agente */
+    @keyframes thinking-blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+    .thinking-dot { animation: thinking-blink 1.4s ease-in-out infinite; }
+    .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+    /* Entrada do diálogo (a guarda de movimento reduzido desliga) */
+    .modal-enter { transition: transform 0.2s ease, opacity 0.2s ease; }
+    /* Guarda: movimento reduzido desliga toda transição/animação da página */
+    @media (prefers-reduced-motion: reduce) {
+      .thinking-dot { animation: none; }
+      .modal-enter { transition: none; }
+    }
+  </style>
+</head>
+<body class="bg-neutral-950 text-neutral-300 antialiased">
+
+  <!-- G2A Scroll progress (default; a escolha final acontece na validação) -->
+  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-neutral-300"></div>
+
+  <!-- Página fixa de 1440px sobre fundo mais escuro (moldura do wireframe);
+       o conteúdo de fundo fica sob o overlay do modal aberto -->
+  <div class="relative mx-auto min-h-screen w-[1440px] border-x border-neutral-800 bg-neutral-900">
+
+    <!-- G5A Header -->
+    <header class="sticky top-0 z-40 border-b border-neutral-800 bg-neutral-900/95 backdrop-blur">
+      <div class="flex h-16 items-center px-12 text-sm">
+        <div class="flex-1">
+          <span data-i18n="header.brand" class="font-semibold text-neutral-100"></span>
+        </div>
+        <div data-i18n="header.clock" class="flex-1 text-center text-xs text-neutral-500"></div>
+        <div class="flex flex-1 items-center justify-end gap-3">
+          <button id="lang-toggle" type="button"
+            class="rounded-md border border-neutral-700 px-3 py-1.5 text-xs text-neutral-200 hover:bg-neutral-800">
+            <span data-i18n="globals.langToggle"></span>
+          </button>
+          <kbd data-i18n="globals.cmdHint"
+            class="rounded-md border border-neutral-700 px-2 py-1 text-xs text-neutral-500"></kbd>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-12 py-16"></main>
+
+    <!-- G1A Floating Dock — ícones como placeholders cinza (rótulos via aria-label) -->
+    <nav aria-label="dock"
+      class="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-neutral-700 bg-neutral-900/90 px-4 py-3">
+      <button type="button" data-i18n-aria="globals.dock.github"
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.linkedin"
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.email"
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.cv"
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.chat"
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+    </nav>
+
+    <!-- G3A Following Pointer + G4A Thinking State — a etiqueta do agente segue o cursor -->
+    <div id="agent-tag" data-follow="cursor"
+      class="pointer-events-none fixed left-0 top-0 z-[55] hidden items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-3.5 py-1.5 text-xs text-neutral-400">
+      <span class="flex gap-1" aria-hidden="true">
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+      </span>
+      <span data-i18n="globals.buildingContext"></span>
+    </div>
+
+  </div>
+
+  <!-- Modal aberto (estado fixo do wireframe): overlay + diálogo centrado -->
+  <div id="modal-overlay" class="fixed inset-0 z-[70] flex items-center justify-center bg-neutral-950/70 p-12">
+    <div id="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title"
+      class="modal-enter w-full max-w-2xl rounded-2xl border border-neutral-700 bg-neutral-900 shadow-2xl">
+
+      <!-- Cabeçalho do diálogo -->
+      <div class="flex items-center justify-between border-b border-neutral-800 px-6 py-4">
+        <h1 id="modal-title" data-i18n="modais.cv.title" class="text-sm font-semibold text-neutral-100"></h1>
+        <button type="button" data-i18n="modais.cv.closeLabel"
+          class="rounded-md border border-neutral-700 px-2.5 py-1 text-xs text-neutral-400 hover:bg-neutral-800"></button>
+      </div>
+
+      <!-- Corpo: textarea da Job Description + ações + pré-visualização -->
+      <div class="px-6 py-5">
+        <label data-i18n="modais.cv.jdLabel" for="jd-modal-input"
+          class="block text-xs uppercase tracking-widest text-neutral-500"></label>
+        <textarea id="jd-modal-input" rows="6" data-i18n-placeholder="modais.cv.jdPlaceholder"
+          class="mt-2 w-full rounded-lg border border-neutral-700 bg-neutral-950 p-4 text-sm text-neutral-200 placeholder-neutral-600"></textarea>
+        <div class="mt-4 flex gap-3">
+          <button type="button" data-i18n="modais.cv.generateLabel"
+            class="rounded-lg border border-neutral-600 px-5 py-2.5 text-sm text-neutral-200 hover:bg-neutral-800"></button>
+          <button type="button" data-i18n="modais.cv.clearLabel"
+            class="rounded-lg border border-neutral-700 px-5 py-2.5 text-sm text-neutral-400 hover:bg-neutral-800"></button>
+          <button type="button" data-i18n="modais.cv.downloadLabel"
+            class="ml-auto rounded-lg border border-neutral-700 px-5 py-2.5 text-sm text-neutral-300 hover:bg-neutral-800"></button>
+        </div>
+        <p data-i18n="modais.cv.previewTitle" class="mt-6 text-xs uppercase tracking-widest text-neutral-500"></p>
+        <p data-i18n="modais.cv.previewNote"
+          class="mt-2 flex h-40 items-center justify-center rounded-lg border border-dashed border-neutral-700 p-4 text-center text-xs text-neutral-600"></p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // ?lang — PT é o padrão; a troca PT | EN reescreve o ?lang da URL
+      var params = new URLSearchParams(location.search);
+      var lang = params.get("lang") === "en" ? "en" : "pt";
+
+      // Guarda de movimento reduzido: desliga as animações da página
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function resolveKey(path) {
+        var node = window.CONTENT;
+        var parts = path.split(".");
+        for (var i = 0; i < parts.length; i++) {
+          if (node == null) return null;
+          node = node[parts[i]];
+        }
+        return node;
+      }
+
+      function applyContent() {
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var pair = resolveKey(nodes[i].getAttribute("data-i18n"));
+          if (pair && typeof pair[lang] === "string") nodes[i].textContent = pair[lang];
+        }
+        var placeholders = document.querySelectorAll("[data-i18n-placeholder]");
+        for (var j = 0; j < placeholders.length; j++) {
+          var p = resolveKey(placeholders[j].getAttribute("data-i18n-placeholder"));
+          if (p && typeof p[lang] === "string") placeholders[j].setAttribute("placeholder", p[lang]);
+        }
+        var labelled = document.querySelectorAll("[data-i18n-aria]");
+        for (var k = 0; k < labelled.length; k++) {
+          var pairAria = resolveKey(labelled[k].getAttribute("data-i18n-aria"));
+          if (pairAria && typeof pairAria[lang] === "string") {
+            labelled[k].setAttribute("aria-label", pairAria[lang]);
+            labelled[k].setAttribute("title", pairAria[lang]);
+          }
+        }
+        document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
+      }
+
+      // Troca PT | EN no lugar: re-aplica o conteúdo e mantém o ?lang na URL
+      document.getElementById("lang-toggle").addEventListener("click", function () {
+        lang = lang === "pt" ? "en" : "pt";
+        params.set("lang", lang);
+        history.replaceState(null, "", "?" + params.toString());
+        applyContent();
+      });
+
+      // G2A Scroll progress — barra fina no topo
+      var bar = document.getElementById("scroll-progress");
+      function onScroll() {
+        var doc = document.documentElement;
+        var max = doc.scrollHeight - doc.clientHeight;
+        bar.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0) + "%";
+      }
+      document.addEventListener("scroll", onScroll, { passive: true });
+
+      applyContent();
+      onScroll();
+
+      // Entrada do diálogo: com movimento reduzido, aparece sem transição
+      var dialog = document.getElementById("modal-dialog");
+      if (reduceMotion) {
+        dialog.style.transition = "none";
+        var dots = document.querySelectorAll(".thinking-dot");
+        for (var i = 0; i < dots.length; i++) dots[i].style.animation = "none";
+      } else {
+        // G3A Following Pointer — a etiqueta segue o cursor (desktop)
+        var tag = document.getElementById("agent-tag");
+        if (tag && tag.getAttribute("data-follow") === "cursor") {
+          document.addEventListener("mousemove", function (e) {
+            tag.style.display = "flex";
+            tag.style.left = e.clientX + 18 + "px";
+            tag.style.top = e.clientY + 18 + "px";
+          }, { passive: true });
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

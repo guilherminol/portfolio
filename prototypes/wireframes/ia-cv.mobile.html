@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ia-cv · Mobile 390px — wireframe</title>
+  <!-- Tailwind via CDN (spec: abre por file://, sem build e sem servidor)
+       + módulo de conteúdo bilíngue em script comum. Todo texto visível
+       vem de content.js (pares { pt, en }); o idioma vem do ?lang (PT padrão).
+       Dobra 6 · Fase 2 — estrutura cinza neutra, SEM kit definido: chat e
+       gerador de CV empilhados. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="content.js"></script>
+  <style>
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    /* G4A Thinking State — três pontos pulsando na etiqueta do agente */
+    @keyframes thinking-blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+    .thinking-dot { animation: thinking-blink 1.4s ease-in-out infinite; }
+    .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+    /* Guarda: movimento reduzido desliga toda transição/animação da página */
+    @media (prefers-reduced-motion: reduce) {
+      .thinking-dot { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-neutral-950 text-neutral-300 antialiased">
+
+  <!-- G2A Scroll progress (default; a escolha final acontece na validação) -->
+  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-neutral-300"></div>
+
+  <!-- Página fixa de 390px sobre fundo mais escuro (moldura do wireframe) -->
+  <div class="relative mx-auto min-h-screen w-[390px] border-x border-neutral-800 bg-neutral-900">
+
+    <!-- G5A Header — em 390px o relógio desce para uma linha própria -->
+    <header class="sticky top-0 z-40 border-b border-neutral-800 bg-neutral-900/95 backdrop-blur">
+      <div class="flex h-14 items-center justify-between px-5 text-sm">
+        <span data-i18n="header.brand" class="font-semibold text-neutral-100"></span>
+        <div class="flex items-center gap-2.5">
+          <button id="lang-toggle" type="button"
+            class="rounded-md border border-neutral-700 px-2.5 py-1 text-xs text-neutral-200 hover:bg-neutral-800">
+            <span data-i18n="globals.langToggle"></span>
+          </button>
+          <kbd data-i18n="globals.cmdHint"
+            class="rounded-md border border-neutral-700 px-1.5 py-0.5 text-xs text-neutral-500"></kbd>
+        </div>
+      </div>
+      <div data-i18n="header.clock" class="border-t border-neutral-800 py-1.5 text-center text-[10px] text-neutral-500"></div>
+    </header>
+
+    <!-- Dobra 6 · Assistente IA + Gerador de CV — placeholder estrutural -->
+    <main class="px-5 pb-36 pt-10">
+      <p data-i18n="ia-cv.eyebrow" class="text-xs uppercase tracking-widest text-neutral-500"></p>
+      <h1 data-i18n="ia-cv.title" class="mt-3 text-3xl font-bold tracking-tight text-neutral-100"></h1>
+      <p data-i18n="ia-cv.phaseNote"
+        class="mt-4 inline-flex items-center gap-2 rounded-full border border-dashed border-neutral-600 bg-neutral-800/40 px-3.5 py-1.5 text-xs text-neutral-400"></p>
+
+      <div class="mt-8 flex flex-col gap-6">
+
+        <!-- G3A + G4A no mobile: sem cursor, a etiqueta fica estática -->
+        <span id="agent-tag" data-follow="static"
+          class="inline-flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-3.5 py-1.5 text-xs text-neutral-400">
+          <span class="flex gap-1" aria-hidden="true">
+            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+          </span>
+          <span data-i18n="globals.buildingContext"></span>
+        </span>
+
+        <!-- Bloco 1 · Pergunte sobre mim (chat placeholder) -->
+        <section class="rounded-2xl border border-dashed border-neutral-700 bg-neutral-800/30 p-6">
+          <h2 data-i18n="ia-cv.chatTitle" class="text-base font-semibold text-neutral-100"></h2>
+          <p data-i18n="ia-cv.chatAreaNote"
+            class="mt-4 rounded-lg border border-dashed border-neutral-700 p-3 text-center text-xs text-neutral-600"></p>
+          <div class="mt-4 space-y-3" aria-hidden="true">
+            <div class="h-12 rounded-lg border border-dashed border-neutral-700"></div>
+            <div class="ml-auto h-10 w-2/3 rounded-lg border border-dashed border-neutral-700"></div>
+          </div>
+          <div id="chips" class="mt-5 flex flex-wrap gap-2"><!-- chips via JS --></div>
+          <div class="mt-5 flex gap-2">
+            <input type="text" data-i18n-placeholder="ia-cv.inputPlaceholder"
+              class="flex-1 rounded-lg border border-neutral-700 bg-neutral-900 px-3.5 py-2.5 text-sm text-neutral-200 placeholder-neutral-600" />
+            <button type="button" data-i18n="ia-cv.sendLabel"
+              class="rounded-lg border border-neutral-600 px-4 py-2.5 text-sm text-neutral-300 hover:bg-neutral-800"></button>
+          </div>
+        </section>
+
+        <!-- Bloco 2 · Gerador de CV (placeholder) -->
+        <section class="rounded-2xl border border-dashed border-neutral-700 bg-neutral-800/30 p-6">
+          <h2 data-i18n="ia-cv.cvTitle" class="text-base font-semibold text-neutral-100"></h2>
+          <label data-i18n="ia-cv.jdLabel" for="jd-input"
+            class="mt-4 block text-xs uppercase tracking-widest text-neutral-500"></label>
+          <textarea id="jd-input" rows="4" data-i18n-placeholder="ia-cv.jdPlaceholder"
+            class="mt-2 w-full rounded-lg border border-neutral-700 bg-neutral-900 p-3.5 text-sm text-neutral-200 placeholder-neutral-600"></textarea>
+          <button type="button" data-i18n="ia-cv.generateButton"
+            class="mt-3 rounded-lg border border-neutral-600 px-4 py-2.5 text-sm text-neutral-200 hover:bg-neutral-800"></button>
+          <p data-i18n="ia-cv.previewTitle" class="mt-5 text-xs uppercase tracking-widest text-neutral-500"></p>
+          <p data-i18n="ia-cv.previewNote"
+            class="mt-2 flex h-28 items-center justify-center rounded-lg border border-dashed border-neutral-700 p-4 text-center text-xs text-neutral-600"></p>
+          <button type="button" data-i18n="ia-cv.downloadButton"
+            class="mt-3 rounded-lg border border-neutral-600 px-4 py-2.5 text-sm text-neutral-300 hover:bg-neutral-800"></button>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- G1A Floating Dock — ícones como placeholders cinza (rótulos via aria-label) -->
+    <nav aria-label="dock"
+      class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-neutral-700 bg-neutral-900/90 px-3 py-2.5">
+      <button type="button" data-i18n-aria="globals.dock.github"
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.linkedin"
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.email"
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.cv"
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.chat"
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      // ?lang — PT é o padrão; a troca PT | EN reescreve o ?lang da URL
+      var params = new URLSearchParams(location.search);
+      var lang = params.get("lang") === "en" ? "en" : "pt";
+
+      // Guarda de movimento reduzido: desliga as animações da página
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function resolveKey(path) {
+        var node = window.CONTENT;
+        var parts = path.split(".");
+        for (var i = 0; i < parts.length; i++) {
+          if (node == null) return null;
+          node = node[parts[i]];
+        }
+        return node;
+      }
+
+      function applyContent() {
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var pair = resolveKey(nodes[i].getAttribute("data-i18n"));
+          if (pair && typeof pair[lang] === "string") nodes[i].textContent = pair[lang];
+        }
+        var placeholders = document.querySelectorAll("[data-i18n-placeholder]");
+        for (var j = 0; j < placeholders.length; j++) {
+          var p = resolveKey(placeholders[j].getAttribute("data-i18n-placeholder"));
+          if (p && typeof p[lang] === "string") placeholders[j].setAttribute("placeholder", p[lang]);
+        }
+        var labelled = document.querySelectorAll("[data-i18n-aria]");
+        for (var k = 0; k < labelled.length; k++) {
+          var pairAria = resolveKey(labelled[k].getAttribute("data-i18n-aria"));
+          if (pairAria && typeof pairAria[lang] === "string") {
+            labelled[k].setAttribute("aria-label", pairAria[lang]);
+            labelled[k].setAttribute("title", pairAria[lang]);
+          }
+        }
+        document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
+      }
+
+      // Chips de sugestão, cinza e desligados (placeholder estrutural)
+      function fillChips() {
+        var host = document.getElementById("chips");
+        var chips = resolveKey("ia-cv.chips") || [];
+        host.textContent = "";
+        chips.forEach(function (chip) {
+          var span = document.createElement("button");
+          span.type = "button";
+          span.disabled = true;
+          span.className = "cursor-not-allowed rounded-full border border-dashed border-neutral-700 px-3 py-1.5 text-xs text-neutral-500";
+          span.textContent = chip[lang];
+          host.appendChild(span);
+        });
+      }
+
+      function renderDynamic() {
+        fillChips();
+      }
+
+      // Troca PT | EN no lugar: re-aplica o conteúdo e mantém o ?lang na URL
+      document.getElementById("lang-toggle").addEventListener("click", function () {
+        lang = lang === "pt" ? "en" : "pt";
+        params.set("lang", lang);
+        history.replaceState(null, "", "?" + params.toString());
+        applyContent();
+        renderDynamic();
+      });
+
+      // G2A Scroll progress — barra fina no topo
+      var bar = document.getElementById("scroll-progress");
+      function onScroll() {
+        var doc = document.documentElement;
+        var max = doc.scrollHeight - doc.clientHeight;
+        bar.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0) + "%";
+      }
+      document.addEventListener("scroll", onScroll, { passive: true });
+
+      applyContent();
+      renderDynamic();
+      onScroll();
+
+      if (reduceMotion) {
+        var dots = document.querySelectorAll(".thinking-dot");
+        for (var i = 0; i < dots.length; i++) dots[i].style.animation = "none";
+      }
+    })();
+  </script>
+</body>
+</html>

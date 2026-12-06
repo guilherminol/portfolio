@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-06T18:38:12.718Z",
+  "updated_at": "2026-12-06T18:52:27.530Z",
   "position": {
     "unit": "figma-wireframes",
-    "task": 5,
+    "task": 6,
     "status": "executing",
     "base": "6465bda7e0717b99baeabbc1c88e099d717e51a0"
   },
@@ -20,7 +20,7 @@
         "recorded_at": "2026-12-06T11:35:30-03:00"
       },
       "tasks_total": 6,
-      "tasks_done": 5,
+      "tasks_done": 6,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(figma-wireframes): scaffold foundation (content.js, index, approvals)",
@@ -62,13 +62,19 @@
       "title": "Port do modelo físico do DotField Kokonut para os dois hero pages (script comum, file://)",
       "commit_message": "fix(figma-wireframes): dot field membrane behavior from kokonut demo",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-06",
+      "title": "Wireframes das dobras 2–7 em desktop e mobile, 4 modais neutros da Fase 2",
+      "commit_message": "feat(figma-wireframes): remaining dobras and neutral modal wireframes",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-06T18:37:44.878Z",
+    "last_run": "2026-12-06T18:52:27.530Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 15
+    "pass_count": 20
   },
   "baseline_red": null,
   "velocity": {

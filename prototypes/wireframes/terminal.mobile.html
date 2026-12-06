@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>terminal · Mobile 390px — wireframe</title>
+  <!-- Tailwind via CDN (spec: abre por file://, sem build e sem servidor)
+       + módulo de conteúdo bilíngue em script comum. Todo texto visível
+       vem de content.js (pares { pt, en }); o idioma vem do ?lang (PT padrão).
+       Dobra 5 · M1B Terminal + M2A Tags. Sem loop de digitação. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="content.js"></script>
+  <style>
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    /* G4A Thinking State — três pontos pulsando na etiqueta do agente */
+    @keyframes thinking-blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+    .thinking-dot { animation: thinking-blink 1.4s ease-in-out infinite; }
+    .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+    /* Cursor do terminal piscando */
+    @keyframes cursor-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .terminal-cursor { animation: cursor-blink 1.1s steps(1) infinite; }
+    /* Guarda: movimento reduzido desliga toda transição/animação da página */
+    @media (prefers-reduced-motion: reduce) {
+      .thinking-dot { animation: none; }
+      .terminal-cursor { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-neutral-950 text-neutral-300 antialiased">
+
+  <!-- G2A Scroll progress (default; a escolha final acontece na validação) -->
+  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-neutral-300"></div>
+
+  <!-- Página fixa de 390px sobre fundo mais escuro (moldura do wireframe) -->
+  <div class="relative mx-auto min-h-screen w-[390px] border-x border-neutral-800 bg-neutral-900">
+
+    <!-- G5A Header — em 390px o relógio desce para uma linha própria -->
+    <header class="sticky top-0 z-40 border-b border-neutral-800 bg-neutral-900/95 backdrop-blur">
+      <div class="flex h-14 items-center justify-between px-5 text-sm">
+        <span data-i18n="header.brand" class="font-semibold text-neutral-100"></span>
+        <div class="flex items-center gap-2.5">
+          <button id="lang-toggle" type="button"
+            class="rounded-md border border-neutral-700 px-2.5 py-1 text-xs text-neutral-200 hover:bg-neutral-800">
+            <span data-i18n="globals.langToggle"></span>
+          </button>
+          <kbd data-i18n="globals.cmdHint"
+            class="rounded-md border border-neutral-700 px-1.5 py-0.5 text-xs text-neutral-500"></kbd>
+        </div>
+      </div>
+      <div data-i18n="header.clock" class="border-t border-neutral-800 py-1.5 text-center text-[10px] text-neutral-500"></div>
+    </header>
+
+    <!-- Dobra 5 · Mini Terminal -->
+    <main class="px-5 pb-36 pt-10">
+      <p data-i18n="terminal.eyebrow" class="text-xs uppercase tracking-widest text-neutral-500"></p>
+      <h1 data-i18n="terminal.title" class="mt-3 text-3xl font-bold tracking-tight text-neutral-100"></h1>
+      <p data-i18n="terminal.subtitle" class="mt-4 text-sm leading-relaxed text-neutral-400"></p>
+
+      <!-- M2A Tags — comandos clicáveis acima da janela -->
+      <div id="tags" class="mt-8 flex flex-wrap gap-2" role="listbox" aria-label="commands">
+        <!-- chips construídos pelo script a partir de terminal.commands -->
+      </div>
+
+      <!-- M1B Terminal — janela com chrome estilo macOS -->
+      <div class="mt-4 overflow-hidden rounded-xl border border-neutral-700 bg-neutral-950 shadow-2xl shadow-neutral-950/60">
+        <div class="flex items-center gap-2 border-b border-neutral-800 bg-neutral-900 px-4 py-2.5">
+          <span class="h-2.5 w-2.5 rounded-full bg-neutral-600" aria-hidden="true"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-neutral-600" aria-hidden="true"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-neutral-600" aria-hidden="true"></span>
+        </div>
+        <div id="terminal-body" class="max-h-[420px] min-h-[300px] overflow-y-auto whitespace-pre-wrap p-4 text-[13px] leading-relaxed text-neutral-300"></div>
+      </div>
+
+      <!-- G3A + G4A no mobile: sem cursor, a etiqueta fica estática -->
+      <span id="agent-tag" data-follow="static"
+        class="mt-8 inline-flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-3.5 py-1.5 text-xs text-neutral-400">
+        <span class="flex gap-1" aria-hidden="true">
+          <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+          <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+          <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+        </span>
+        <span data-i18n="globals.buildingContext"></span>
+      </span>
+    </main>
+
+    <!-- G1A Floating Dock — ícones como placeholders cinza (rótulos via aria-label) -->
+    <nav aria-label="dock"
+      class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-neutral-700 bg-neutral-900/90 px-3 py-2.5">
+      <button type="button" data-i18n-aria="globals.dock.github"
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.linkedin"
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.email"
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.cv"
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+      <button type="button" data-i18n-aria="globals.dock.chat"
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
+        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      // ?lang — PT é o padrão; a troca PT | EN reescreve o ?lang da URL
+      var params = new URLSearchParams(location.search);
+      var lang = params.get("lang") === "en" ? "en" : "pt";
+
+      // Guarda de movimento reduzido: desliga as animações da página
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function resolveKey(path) {
+        var node = window.CONTENT;
+        var parts = path.split(".");
+        for (var i = 0; i < parts.length; i++) {
+          if (node == null) return null;
+          node = node[parts[i]];
+        }
+        return node;
+      }
+
+      function applyContent() {
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var pair = resolveKey(nodes[i].getAttribute("data-i18n"));
+          if (pair && typeof pair[lang] === "string") nodes[i].textContent = pair[lang];
+        }
+        var labelled = document.querySelectorAll("[data-i18n-aria]");
+        for (var j = 0; j < labelled.length; j++) {
+          var p = resolveKey(labelled[j].getAttribute("data-i18n-aria"));
+          if (p && typeof p[lang] === "string") {
+            labelled[j].setAttribute("aria-label", p[lang]);
+            labelled[j].setAttribute("title", p[lang]);
+          }
+        }
+        document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
+      }
+
+      // M1B Terminal — o corpo imprime linhas; o cursor pisca no fim
+      var body = document.getElementById("terminal-body");
+      var cursor = null;
+      function ensureCursor() {
+        if (cursor) cursor.remove();
+        cursor = document.createElement("span");
+        cursor.className = "terminal-cursor inline-block h-[1em] w-[8px] translate-y-[2px] bg-neutral-300";
+        cursor.setAttribute("aria-hidden", "true");
+        body.appendChild(cursor);
+        body.scrollTop = body.scrollHeight;
+      }
+
+      function printBlock(command, output) {
+        var line = document.createElement("div");
+        var prompt = document.createElement("span");
+        prompt.className = "text-neutral-100";
+        prompt.textContent = "> " + command;
+        line.appendChild(prompt);
+        body.appendChild(line);
+        if (output) {
+          var out = document.createElement("div");
+          out.className = "text-neutral-500";
+          out.textContent = output;
+          body.appendChild(out);
+        }
+        var gap = document.createElement("div");
+        gap.appendChild(document.createTextNode(""));
+        body.appendChild(gap);
+        ensureCursor();
+      }
+
+      function runInitial() {
+        body.textContent = "";
+        var content = resolveKey("terminal");
+        printBlock(content.initialCommand[lang], content.stackJson[lang]);
+      }
+
+      // M2A Tags — chips acima da janela; o clique imprime comando + saída
+      function fillTags() {
+        var host = document.getElementById("tags");
+        var commands = resolveKey("terminal.commands") || [];
+        host.textContent = "";
+        commands.forEach(function (entry) {
+          var chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "rounded-full border border-neutral-700 bg-neutral-800 px-3.5 py-1.5 text-xs text-neutral-200 hover:bg-neutral-700";
+          chip.textContent = entry.cmd[lang];
+          chip.addEventListener("click", function () {
+            printBlock(entry.cmd[lang], entry.output[lang]);
+          });
+          host.appendChild(chip);
+        });
+      }
+
+      function renderDynamic() {
+        fillTags();
+        runInitial();
+      }
+
+      // Troca PT | EN no lugar: re-aplica o conteúdo e mantém o ?lang na URL
+      document.getElementById("lang-toggle").addEventListener("click", function () {
+        lang = lang === "pt" ? "en" : "pt";
+        params.set("lang", lang);
+        history.replaceState(null, "", "?" + params.toString());
+        applyContent();
+        renderDynamic();
+      });
+
+      // G2A Scroll progress — barra fina no topo
+      var bar = document.getElementById("scroll-progress");
+      function onScroll() {
+        var doc = document.documentElement;
+        var max = doc.scrollHeight - doc.clientHeight;
+        bar.style.width = (max > 0 ? (doc.scrollTop / max) * 100 : 0) + "%";
+      }
+      document.addEventListener("scroll", onScroll, { passive: true });
+
+      applyContent();
+      renderDynamic();
+      onScroll();
+
+      if (reduceMotion) {
+        var dots = document.querySelectorAll(".thinking-dot");
+        for (var i = 0; i < dots.length; i++) dots[i].style.animation = "none";
+        if (cursor) cursor.style.animation = "none";
+      }
+    })();
+  </script>
+</body>
+</html>

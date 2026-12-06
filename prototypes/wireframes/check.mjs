@@ -9,9 +9,10 @@
 //   node prototypes/wireframes/check.mjs          → todas as suítes implementadas até agora
 //   node prototypes/wireframes/check.mjs --task1  → asserções da tarefa 1
 //   node prototypes/wireframes/check.mjs --task2  → asserções da tarefa 2
+//   node prototypes/wireframes/check.mjs --task3  → asserções da tarefa 3 (demais dobras + modais neutros)
 //   node prototypes/wireframes/check.mjs --task4  → asserções da tarefa 4 (conserto das animações)
 //   node prototypes/wireframes/check.mjs --task6  → asserções da tarefa 6 (Dot Field membrana Kokonut)
-//   (--task3 entra junto com a tarefa 3; o modo --task5 saiu de cena na tarefa 6 —
+//   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
 // Contrato das asserções da tarefa 1:
@@ -102,6 +103,48 @@ const NAMES_TASK6 = {
     "task6: pointer swipe hands velocity to the dots (POINTER_RADIUS ~72 and gain) and pointerdown spawns a shock ring in both hero pages",
   motion:
     "task6: prefers-reduced-motion is respected via matchMedia and the canvas carries a radial-gradient mask edge fade in both hero pages",
+};
+
+// Contrato das asserções da tarefa 3 — demais dobras (trajetoria, bento, lab,
+// terminal, ia-cv, footer) em desktop e mobile + os 4 modais neutros da Fase 2.
+// As mesmas regras do hero valem para as 16 páginas novas:
+//   (1) as 16 páginas existem (6 dobras × desktop/mobile + 4 modais)
+//   (2) index.html linka as 18 páginas de protótipo (hero 2 + dobras 12 +
+//       modais 4) e todo <a href> do índice aponta para arquivo existente
+//   (3) toda página nova carrega content.js por script comum, lê o idioma do
+//       ?lang com PT como padrão e não tem texto de dobra escrito no corpo —
+//       as strings vêm das chaves trajetoria.* / bento.* / lab.* / terminal.* /
+//       ia-cv.* / footer.* / modais.* do content.js
+//   (4) toda página nova traz os elementos globais — header, dock, barra de
+//       progresso de scroll e etiqueta do agente (marcadores id/aria-label)
+//   (5) toda página nova declara guarda de prefers-reduced-motion
+//       (matchMedia) para as animações dela
+const TASK3_PAGES = [
+  "trajetoria.desktop.html", "trajetoria.mobile.html",
+  "bento.desktop.html", "bento.mobile.html",
+  "lab.desktop.html", "lab.mobile.html",
+  "terminal.desktop.html", "terminal.mobile.html",
+  "ia-cv.desktop.html", "ia-cv.mobile.html",
+  "footer.desktop.html", "footer.mobile.html",
+  "modal-chat.desktop.html", "modal-chat.mobile.html",
+  "modal-cv.desktop.html", "modal-cv.mobile.html",
+];
+
+// Seções do content.js que alimentam as páginas novas — o texto delas não
+// pode estar escrito direto no HTML.
+const TASK3_SECTIONS = ["trajetoria", "bento", "lab", "terminal", "ia-cv", "footer", "modais"];
+
+const NAMES_TASK3 = {
+  exists:
+    "task3: all 16 new pages exist — 6 dobras x desktop/mobile plus the 4 Fase-2 modal pages",
+  index:
+    "task3: index.html links all 18 prototype pages (hero 2 + dobras 12 + modais 4) and every <a href> link resolves",
+  script:
+    "task3: every new page loads content.js via plain <script src>, reads ?lang with PT as default and carries no hard-coded dobra text in the body — strings come from content.js keys",
+  globals:
+    "task3: every new page carries the global elements — header, floating dock, scroll progress and agent tag markers",
+  motion:
+    "task3: every new page declares a prefers-reduced-motion guard (matchMedia check) for its animations",
 };
 
 const results = [];
@@ -226,7 +269,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task4: runTask4, task6: runTask6 };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6 };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -382,6 +425,202 @@ function runTask2() {
       problems.length === 0,
       problems.join("; ") ||
         "index.html linka hero.desktop.html e hero.mobile.html e todo <a href> resolve",
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tarefa 3 — demais dobras + modais neutros: 16 páginas novas com as mesmas
+// regras do hero (script comum, ?lang, zero texto hardcoded, globals e guarda
+// de movimento reduzido), índice linkando as 18 páginas de protótipo
+// ---------------------------------------------------------------------------
+
+// Coleta recursiva de todos os pares { pt, en } de uma seção — as seções
+// novas têm listas aninhadas (marcos, cards, chips, saídas do terminal).
+function collectPairsDeep(value, out) {
+  if (Array.isArray(value)) {
+    for (const item of value) collectPairsDeep(item, out);
+    return;
+  }
+  if (value !== null && typeof value === "object") {
+    if (isBilingualPair(value)) {
+      out.push(value);
+      return;
+    }
+    for (const child of Object.values(value)) collectPairsDeep(child, out);
+  }
+}
+
+// Nenhuma string das seções novas pode aparecer escrita no corpo das 16
+// páginas: o texto visível vem de window.CONTENT por data-i18n + JS.
+function collectTask3HardcodedProblems(content) {
+  const problems = [];
+  const sectionPairs = [];
+  for (const section of TASK3_SECTIONS) {
+    const bucket = content ? content[section] : undefined;
+    if (!bucket || typeof bucket !== "object" || Array.isArray(bucket)) {
+      problems.push(`content.js não expõe a seção ${section}`);
+      continue;
+    }
+    const pairs = [];
+    collectPairsDeep(bucket, pairs);
+    sectionPairs.push(pairs);
+  }
+  for (const pageName of TASK3_PAGES) {
+    const pagePath = join(HERE, pageName);
+    if (!existsSync(pagePath)) {
+      problems.push(`${pageName} não existe`);
+      continue;
+    }
+    const visible = visibleMarkup(readFileSync(pagePath, "utf8"));
+    for (const pairs of sectionPairs) {
+      for (const pair of pairs) {
+        for (const lang of ["pt", "en"]) {
+          const value = pair[lang].trim();
+          if (value.length >= 3 && visible.includes(value)) {
+            problems.push(`"${value}" está escrito direto no HTML de ${pageName}`);
+          }
+        }
+      }
+    }
+  }
+  return problems;
+}
+
+function runTask3() {
+  // (1) as 16 páginas novas existem
+  {
+    const missing = TASK3_PAGES.filter((name) => !existsSync(join(HERE, name)));
+    check(
+      NAMES_TASK3.exists,
+      missing.length === 0,
+      missing.length === 0
+        ? "as 12 páginas de dobras e as 4 de modais existem"
+        : `não existem: ${missing.join(", ")}`,
+    );
+  }
+
+  // (2) índice linka as 18 páginas de protótipo e todo <a href> resolve
+  {
+    const indexPath = join(HERE, "index.html");
+    const problems = [];
+    if (!existsSync(indexPath)) {
+      problems.push("index.html não existe em prototypes/wireframes/");
+    } else {
+      const html = readFileSync(indexPath, "utf8");
+      for (const pageName of [...HERO_PAGES, ...TASK3_PAGES]) {
+        const hrefRe = new RegExp(
+          `<a\\s[^>]*?\\bhref\\s*=\\s*["']${pageName.replaceAll(".", "\\.")}["']`,
+          "i",
+        );
+        if (!hrefRe.test(html)) {
+          problems.push(`index.html não tem <a href="${pageName}">`);
+        }
+      }
+      const { broken } = collectBrokenLinks(html);
+      if (broken.length > 0) {
+        problems.push(`links do índice sem resolução dentro da pasta: ${broken.join("; ")}`);
+      }
+    }
+    check(
+      NAMES_TASK3.index,
+      problems.length === 0,
+      problems.join("; ") ||
+        "index.html linka as 18 páginas de protótipo (hero 2 + dobras 12 + modais 4) e todo <a href> resolve",
+    );
+  }
+
+  // (3) script comum + ?lang com PT padrão + zero texto de dobra no corpo
+  {
+    const problems = [];
+    for (const pageName of TASK3_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      if (/<script\b[^>]*type\s*=\s*["']module["']/i.test(html)) {
+        problems.push(`${pageName} usa <script type="module"> — os protótipos abrem por file:// com script comum`);
+      }
+      if (!/<script\b[^>]*\bsrc\s*=\s*["']content\.js["']/i.test(html)) {
+        problems.push(`${pageName} não carrega content.js por <script src="content.js">`);
+      }
+      const js = inlineScripts(html);
+      if (!/\b(URLSearchParams|location\.search|searchParams)\b/.test(js)) {
+        problems.push(`${pageName} não lê o parâmetro ?lang da URL no script embutido`);
+      }
+      if (!/(["'])pt\1/.test(js)) {
+        problems.push(`${pageName} não tem PT como idioma padrão no script embutido`);
+      }
+    }
+    let hardcoded;
+    try {
+      hardcoded = collectTask3HardcodedProblems(readContent());
+    } catch (err) {
+      hardcoded = [
+        `content.js não roda como script comum: ${String(err && err.message ? err.message : err)}`,
+      ];
+    }
+    problems.push(...hardcoded);
+    check(
+      NAMES_TASK3.script,
+      problems.length === 0,
+      problems.join("; ") ||
+        "as 16 páginas carregam content.js por script comum, leem ?lang com PT padrão e nenhuma string das seções novas aparece escrita no HTML",
+    );
+  }
+
+  // (4) elementos globais em toda página nova: header, dock, barra de
+  //     progresso e etiqueta do agente
+  {
+    const problems = [];
+    for (const pageName of TASK3_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      const markers = [
+        { ok: /<header\b/.test(html), why: "sem <header> (G5A)" },
+        { ok: /aria-label\s*=\s*["']dock["']/.test(html), why: 'sem nav com aria-label="dock" (G1A)' },
+        { ok: /id\s*=\s*["']scroll-progress["']/.test(html), why: 'sem id="scroll-progress" (G2A)' },
+        { ok: /id\s*=\s*["']agent-tag["']/.test(html), why: 'sem id="agent-tag" (G3A/G4A)' },
+      ];
+      for (const marker of markers) {
+        if (!marker.ok) problems.push(`${pageName}: ${marker.why}`);
+      }
+    }
+    check(
+      NAMES_TASK3.globals,
+      problems.length === 0,
+      problems.join("; ") ||
+        "as 16 páginas trazem header, dock, barra de progresso de scroll e etiqueta do agente",
+    );
+  }
+
+  // (5) guarda de prefers-reduced-motion via matchMedia em toda página nova
+  {
+    const problems = [];
+    for (const pageName of TASK3_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const js = inlineScripts(readFileSync(pagePath, "utf8"));
+      if (!/matchMedia\(\s*["'][^"']*prefers-reduced-motion/.test(js)) {
+        problems.push(
+          `${pageName}: sem matchMedia de prefers-reduced-motion no script embutido — as animações não têm guarda`,
+        );
+      }
+    }
+    check(
+      NAMES_TASK3.motion,
+      problems.length === 0,
+      problems.join("; ") ||
+        "as 16 páginas declaram a guarda de prefers-reduced-motion via matchMedia para as animações",
     );
   }
 }
@@ -742,13 +981,13 @@ if (argv.length === 0) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task4|--task6]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task4|--task6]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6]");
   process.exitCode = 2;
 }
 
