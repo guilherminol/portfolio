@@ -6,7 +6,7 @@ Derivado do brief aprovado (`docs/brief.md`). Uma seção por fase: objetivo, cr
 
 **Objetivo:** validar os protótipos HTML antes de qualquer código de produção — o gate definido no brief. Os mockups em `prototypes/` são a fonte da verdade; o agente os lê do git.
 
-**Critérios de pronto:** wireframes e protótipo de alta fidelidade aprovados pelo dono, cobrindo Desktop 1440px, Mobile, estados de micro-interações e os modais da Fase 2. Tokens do design system (paleta dark fosco, tipografia, espaçamentos) definidos nos mockups e prontos para handoff.
+**Critérios de pronto:** wireframes e protótipo de alta fidelidade aprovados pelo dono, cobrindo Desktop 1440px, Mobile, estados de micro-interações e os modais da Fase 2. Tokens do design system (paleta dark fosca como padrão, com tema claro incluso por decisão do dono, tipografia, espaçamentos) definidos nos mockups e prontos para handoff.
 
 **Unidades previstas:** `figma-wireframes` (wireframes + protótipo hi-fi), `design-tokens-handoff`
 
