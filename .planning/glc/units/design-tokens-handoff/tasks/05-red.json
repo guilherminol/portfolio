@@ -1,0 +1,12 @@
+{
+  "task": 5,
+  "unit": "design-tokens-handoff",
+  "command": "node prototypes/wireframes/check.mjs --modal-toggle",
+  "exit_code": 1,
+  "failing": [
+    "task5: each modal page carries two data-theme-toggle buttons — the header toggle plus a second one inside the #modal-dialog header",
+    "task5: the theme handler wires the toggles via querySelectorAll([data-theme-toggle]) with a click listener per button and flips data-theme without reload — binding is no longer getElementById alone"
+  ],
+  "output_tail": "TAP version 13\n1..2\nnot ok 1 - task5: each modal page carries two data-theme-toggle buttons — the header toggle plus a second one inside the #modal-dialog header\n  # modal-chat.desktop.html: o botão do header não carrega data-theme-toggle (esperado 1 no <header>, achei 0); modal-chat.desktop.html: o diálogo não tem o próprio toggle de tema (esperado 1 data-theme-toggle dentro do #modal-dialog, achei 0); modal-chat.mobile.html: o botão do header não carrega data-theme-toggle (esperado 1 no <header>, achei 0); modal-chat.mobile.html: o diálogo não tem o próprio toggle de tema (esperado 1 data-theme-toggle dentro do #modal-dialog, achei 0); modal-cv.desktop.html: o botão do header não carrega data-theme-toggle (esperado 1 no <header>, achei 0); modal-cv.desktop.html: o diálogo não tem o próprio toggle de tema (esperado 1 data-theme-toggle dentro do #modal-dialog, achei 0); modal-cv.mobile.html: o botão do header não carrega data-theme-toggle (esperado 1 no <header>, achei 0); modal-cv.mobile.html: o diálogo não tem o próprio toggle de tema (esperado 1 data-theme-toggle dentro do #modal-dialog, achei 0)\nnot ok 2 - task5: the theme handler wires the toggles via querySelectorAll([data-theme-toggle]) with a click listener per button and flips data-theme without reload — binding is no longer getElementById alone\n  # modal-chat.desktop.html: o handler não liga os toggles por querySelectorAll(\"[data-theme-toggle]\") — a ligação ficou só no getElementById; modal-chat.mobile.html: o handler não liga os toggles por querySelectorAll(\"[data-theme-toggle]\") — a ligação ficou só no getElementById; modal-cv.desktop.html: o handler não liga os toggles por querySelectorAll(\"[data-theme-toggle]\") — a ligação ficou só no getElementById; modal-cv.mobile.html: o handler não liga os toggles por querySelectorAll(\"[data-theme-toggle]\") — a ligação ficou só no getElementById\n# tests 2\n# pass 0\n# fail 2",
+  "recorded_at": "2026-12-07T22:23:00.333Z"
+}

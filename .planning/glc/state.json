@@ -1,10 +1,10 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T21:45:37.072Z",
+  "updated_at": "2026-12-07T22:25:40.683Z",
   "position": {
     "unit": "design-tokens-handoff",
-    "task": 4,
-    "status": "executing",
+    "task": 5,
+    "status": "reviewing",
     "base": "d88884625b221245d9267007a68d5fd62474f81b"
   },
   "units": [
@@ -47,21 +47,22 @@
       "slug": "design-tokens-handoff",
       "title": "Tokens do design system — paleta dark/neon validada e handoff estruturado",
       "lane": "full",
-      "status": "executing",
+      "status": "reviewing",
       "spec": "docs/designs/design-tokens-handoff.md",
       "plan": ".planning/glc/units/design-tokens-handoff/plan.md",
       "plan_approval": {
         "answer": "Sim",
         "recorded_at": "2026-12-07T15:34:15-03:00"
       },
-      "tasks_total": 4,
-      "tasks_done": 4,
+      "tasks_total": 5,
+      "tasks_done": 5,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(design-tokens-handoff): tokens.css and theme-aware scaffolding",
         "feat(design-tokens-handoff): hero hi-fi in both themes",
         "feat(design-tokens-handoff): theme applied to remaining pages",
-        "fix(design-tokens-handoff): responsive layout without horizontal scroll"
+        "fix(design-tokens-handoff): responsive layout without horizontal scroll",
+        "fix(design-tokens-handoff): theme toggle inside modal dialogs"
       ]
     }
   ],
@@ -173,13 +174,19 @@
       "title": "Layout responsivo sem scroll lateral (achado do dono) — molduras fluidas com teto max-w-[1440px]/max-w-[390px] + w-full nas 18 páginas, overflow-x-hidden no body das 19, breakpoints md: nos grids e paddings das 9 páginas desktop, grades de atividade fluidas (auto-cols-fr + aspect-square) e CTA/beam/botões com flex-wrap",
       "commit_message": "fix(design-tokens-handoff): responsive layout without horizontal scroll",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Toggle de tema acessível dentro dos diálogos dos modais (achado F1 da review) — o overlay z-[70] cobria o header; cada diálogo ganha um botão data-theme-toggle próprio e o handler liga os toggles por querySelectorAll nas 4 páginas de modal",
+      "commit_message": "fix(design-tokens-handoff): theme toggle inside modal dialogs",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T21:45:03.618Z",
+    "last_run": "2026-12-07T22:24:51.967Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 49
+    "pass_count": 51
   },
   "baseline_red": null,
   "velocity": {

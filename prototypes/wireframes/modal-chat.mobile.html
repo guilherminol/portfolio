@@ -73,7 +73,7 @@
       <div class="flex h-14 items-center justify-between px-5 text-sm">
         <span data-i18n="header.brand" class="font-semibold text-text-1"></span>
         <div class="flex items-center gap-2.5">
-          <button id="theme-toggle" type="button" aria-label="Alternar tema (dark/light)" title="Alternar tema dark/light"
+          <button id="theme-toggle" type="button" data-theme-toggle aria-label="Alternar tema (dark/light)" title="Alternar tema dark/light"
             class="rounded-md border border-border px-2.5 py-1.5 text-xs text-text-2 hover:bg-bg hover:text-text-1">
             <span aria-hidden="true">◐</span>
           </button>
@@ -139,8 +139,16 @@
       </div>
       <div class="flex items-center justify-between border-b border-border px-5 py-3.5">
         <h1 id="modal-title" data-i18n="modais.chat.title" class="text-sm font-semibold text-text-1"></h1>
-        <button type="button" data-i18n="modais.chat.closeLabel"
-          class="rounded-md border border-border px-2.5 py-1 text-xs text-text-2 hover:bg-bg hover:text-text-1"></button>
+        <div class="flex items-center gap-2">
+          <!-- F1 da review: o overlay do modal (z-[70]) cobre o header — o
+               diálogo ganha o próprio toggle de tema (data-theme-toggle) -->
+          <button type="button" data-theme-toggle aria-label="Alternar tema (dark/light)" title="Alternar tema dark/light"
+            class="rounded-md border border-border px-2.5 py-1 text-xs text-text-2 hover:bg-bg hover:text-text-1">
+            <span aria-hidden="true">◐</span>
+          </button>
+          <button type="button" data-i18n="modais.chat.closeLabel"
+            class="rounded-md border border-border px-2.5 py-1 text-xs text-text-2 hover:bg-bg hover:text-text-1"></button>
+        </div>
       </div>
 
       <!-- Lista de mensagens placeholder + chips de sugestão -->
@@ -268,9 +276,20 @@
     // chegam na implementação de produção (Fase 2).
     (function () {
       var root = document.documentElement;
-      document.getElementById("theme-toggle").addEventListener("click", function () {
+      function flipTheme() {
         root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
-      });
+      }
+      // Toggle do header: ligação clássica por id.
+      document.getElementById("theme-toggle").addEventListener("click", flipTheme);
+      // F1 da review: com o modal aberto (overlay z-[70]) o header fica
+      // inalcançável — o diálogo tem o próprio botão, ligado pelo atributo
+      // data-theme-toggle (querySelectorAll). O do header já tem listener
+      // acima, então o loop pula o id="theme-toggle".
+      var toggles = document.querySelectorAll("[data-theme-toggle]");
+      for (var i = 0; i < toggles.length; i++) {
+        if (toggles[i].id === "theme-toggle") continue;
+        toggles[i].addEventListener("click", flipTheme);
+      }
     })();
   </script>
 </body>

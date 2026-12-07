@@ -23,6 +23,7 @@
 //   node prototypes/wireframes/check.mjs --tokens → asserções da fundação de tema (unidade design-tokens-handoff)
 //   node prototypes/wireframes/check.mjs --hero-hifi → asserções do hero hi-fi nos dois temas (unidade design-tokens-handoff, tarefa 2)
 //   node prototypes/wireframes/check.mjs --spread → asserções do tema espalhado nas 17 páginas restantes (unidade design-tokens-handoff, tarefa 3)
+//   node prototypes/wireframes/check.mjs --modal-toggle → asserções do toggle de tema dentro dos diálogos dos modais (unidade design-tokens-handoff, tarefa 5)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -280,7 +281,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi, spread: runSpread, responsive: runResponsive };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi, spread: runSpread, responsive: runResponsive, "modal-toggle": runModalToggle };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -2329,6 +2330,110 @@ function runResponsive() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 5 (unidade design-tokens-handoff) — conserto F1 da review: nas 4
+// páginas de modal o #modal-overlay é fixed inset-0 z-[70] e cobre o header
+// (sticky z-40) — o botão #theme-toggle do header fica inalcançável e o tema
+// light não pode ser ativado ali. O conserto: cada diálogo ganha um toggle
+// de tema próprio, ligado pelo atributo data-theme-toggle compartilhado com
+// o botão do header (que mantém o id). Asserções, ADITIVAS — os modos e
+// nomes anteriores não mudam:
+//   (1) cada página de modal traz DOIS elementos com data-theme-toggle —
+//       o botão do header (id="theme-toggle" mantido) + um segundo dentro
+//       do cabeçalho do #modal-dialog
+//   (2) o handler liga os toggles por querySelectorAll("[data-theme-toggle]")
+//       com addEventListener de click por botão e alterna o data-theme do
+//       <html> sem recarregar — a ligação não fica mais só no getElementById
+// ---------------------------------------------------------------------------
+
+const MODAL_PAGES = [
+  "modal-chat.desktop.html", "modal-chat.mobile.html",
+  "modal-cv.desktop.html", "modal-cv.mobile.html",
+];
+
+const NAMES_MODAL_TOGGLE = {
+  twoToggles:
+    "task5: each modal page carries two data-theme-toggle buttons — the header toggle plus a second one inside the #modal-dialog header",
+  binding:
+    "task5: the theme handler wires the toggles via querySelectorAll([data-theme-toggle]) with a click listener per button and flips data-theme without reload — binding is no longer getElementById alone",
+};
+
+function runModalToggle() {
+  // (1) dois toggles por página: header + dentro do cabeçalho do diálogo
+  {
+    const problems = [];
+    for (const pageName of MODAL_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const markup = markupWithoutScripts(readFileSync(pagePath, "utf8"))
+        .replace(/<!--[\s\S]*?-->/g, ""); // conta atributos reais, não texto de comentário
+      const header = markup.match(/<header\b[\s\S]*?<\/header>/i);
+      const headerCount = header ? (header[0].match(/data-theme-toggle/g) ?? []).length : 0;
+      if (headerCount !== 1) {
+        problems.push(
+          `${pageName}: o botão do header não carrega data-theme-toggle (esperado 1 no <header>, achei ${headerCount})`,
+        );
+      }
+      const dialogStart = markup.indexOf('id="modal-dialog"');
+      const dialogPart = dialogStart === -1 ? "" : markup.slice(dialogStart);
+      const dialogCount = (dialogPart.match(/data-theme-toggle/g) ?? []).length;
+      if (dialogCount !== 1) {
+        problems.push(
+          `${pageName}: o diálogo não tem o próprio toggle de tema (esperado 1 data-theme-toggle dentro do #modal-dialog, achei ${dialogCount})`,
+        );
+      }
+    }
+    check(
+      NAMES_MODAL_TOGGLE.twoToggles,
+      problems.length === 0,
+      problems.join("; ") ||
+        "as 4 páginas de modal trazem dois data-theme-toggle: o botão do header e um segundo dentro do cabeçalho do diálogo",
+    );
+  }
+
+  // (2) handler liga por querySelectorAll([data-theme-toggle]) e alterna o
+  //     tema sem reload — não fica mais só no getElementById
+  {
+    const problems = [];
+    for (const pageName of MODAL_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const js = inlineScripts(readFileSync(pagePath, "utf8"));
+      const selector = js.match(/querySelectorAll\(\s*["']\[data-theme-toggle\]["']\s*\)/);
+      if (!selector) {
+        problems.push(
+          `${pageName}: o handler não liga os toggles por querySelectorAll("[data-theme-toggle]") — a ligação ficou só no getElementById`,
+        );
+        continue;
+      }
+      const after = js.slice(selector.index, selector.index + 400);
+      if (!/addEventListener\(\s*["']click["']/.test(after)) {
+        problems.push(
+          `${pageName}: o loop de data-theme-toggle não adiciona listener de click nos botões`,
+        );
+      }
+      if (!/dataset\.theme\s*=\s*\w[\w.]*\.dataset\.theme/.test(js)) {
+        problems.push(`${pageName}: o handler não alterna o data-theme do <html>`);
+      }
+      if (/location\.reload/.test(js)) {
+        problems.push(`${pageName}: o tema não pode recarregar a página (location.reload)`);
+      }
+    }
+    check(
+      NAMES_MODAL_TOGGLE.binding,
+      problems.length === 0,
+      problems.join("; ") ||
+        "o handler liga os toggles por querySelectorAll([data-theme-toggle]) com click por botão e alterna o data-theme sem recarregar",
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -2336,19 +2441,19 @@ const argv = process.argv.slice(2);
 let selected = null;
 if (argv.length === 0) {
   selected = Object.keys(MODES); // sem argumento: todas as suítes implementadas
-} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi" || argv[0] === "--spread" || argv[0] === "--responsive")) {
+} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi" || argv[0] === "--spread" || argv[0] === "--responsive" || argv[0] === "--modal-toggle")) {
   const id = argv[0].slice(2);
   if (!Object.prototype.hasOwnProperty.call(MODES, id)) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle]");
   process.exitCode = 2;
 }
 
