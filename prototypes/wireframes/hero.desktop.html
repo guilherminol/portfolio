@@ -26,6 +26,10 @@
       animation: shimmer-sweep 2.8s ease-in-out infinite;
       pointer-events: none;
     }
+    /* Movimento reduzido: a varredura do shimmer não anima */
+    @media (prefers-reduced-motion: reduce) {
+      .shimmer::after { animation: none; }
+    }
     /* G1A Floating Dock — magnificação: no desktop o JS cresce o ícone sob o
        cursor; o :hover do CSS cobre teclado e o fallback sem mousemove */
     .dock-btn { transition: transform 0.18s ease, background-color 0.15s ease; }
@@ -151,6 +155,10 @@
       var params = new URLSearchParams(location.search);
       var lang = params.get("lang") === "en" ? "en" : "pt";
 
+      // Guarda de movimento reduzido — calculada uma vez no escopo do IIFE;
+      // o decode e o Dot Field consultam o mesmo resultado do matchMedia
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
       function resolveKey(path) {
         var node = window.CONTENT;
         var parts = path.split(".");
@@ -180,7 +188,9 @@
 
       // H2A Hyper Text — decodificação caractere a caractere
       var GLYPHS = "!<>-_\\/[]{}=+*^?#";
-      function decode(el, text) {
+      function decode(el, text, reduceMotion) {
+        // Movimento reduzido: o texto final entra direto, sem scramble
+        if (reduceMotion) { el.textContent = text; return; }
         var frame = 0;
         var queue = text.split("").map(function (ch, i) {
           return {
@@ -214,7 +224,8 @@
       function startDotField(canvas) {
         var ctx = canvas.getContext("2d");
         var root = canvas.parentElement || canvas;
-        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        // Atribui à guarda compartilhada — o mesmo resultado do matchMedia que o decode consulta
+        reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         // Constantes do modelo — unidades por segundo, do demo Kokonut
         var SPACING = 16;         // distância entre pontos (px)
@@ -743,7 +754,7 @@
       }
 
       applyContent();
-      decode(document.querySelector("[data-i18n='hero.title']"), resolveKey("hero.title")[lang]);
+      decode(document.querySelector("[data-i18n='hero.title']"), resolveKey("hero.title")[lang], reduceMotion);
 
       // Troca PT | EN no lugar: re-aplica o conteúdo, re-decodifica o título
       // e mantém o ?lang na URL sem recarregar a página
@@ -751,7 +762,7 @@
         lang = lang === "pt" ? "en" : "pt";
         params.set("lang", lang);
         applyContent();
-        decode(document.querySelector("[data-i18n='hero.title']"), resolveKey("hero.title")[lang]);
+        decode(document.querySelector("[data-i18n='hero.title']"), resolveKey("hero.title")[lang], reduceMotion);
         try {
           history.replaceState(null, "", "?" + params.toString());
         } catch (e) {

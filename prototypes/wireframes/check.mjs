@@ -13,6 +13,7 @@
 //   node prototypes/wireframes/check.mjs --task4  → asserções da tarefa 4 (conserto das animações)
 //   node prototypes/wireframes/check.mjs --task6  → asserções da tarefa 6 (Dot Field membrana Kokonut)
 //   node prototypes/wireframes/check.mjs --task7  → asserções da tarefa 7 (ordem do toggle PT|EN)
+//   node prototypes/wireframes/check.mjs --task8  → asserções da tarefa 8 (guarda de movimento reduzido)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -270,7 +271,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7 };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8 };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -1036,6 +1037,136 @@ function runTask7() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 8 — conserto F2 da review: TODA animação do hero respeita
+// prefers-reduced-motion. Faltavam duas guardas nas DUAS páginas do hero:
+//   (1) o sweep do shimmer anima sem parar (shimmer-sweep infinite) e o
+//       <style> não tem @media (prefers-reduced-motion: reduce) — o bloco
+//       precisa desligar a animação de .shimmer::after com animation: none
+//   (2) o decode anima o título sem consultar a guarda — com reduceMotion
+//       (o resultado do matchMedia que a página já calcula) o texto final
+//       entra direto, sem o loop de scramble em requestAnimationFrame; os
+//       dois pontos de chamada (carga inicial + re-decode do toggle) passam
+//       a mesma guarda
+// ---------------------------------------------------------------------------
+
+const NAMES_TASK8 = {
+  shimmer:
+    "task8: the page style carries an @media (prefers-reduced-motion: reduce) block that disables the shimmer sweep (animation: none on .shimmer::after) in both hero pages",
+  decode:
+    "task8: decode consults the reduceMotion matchMedia result and writes the final text directly without the rAF scramble loop when it is set — every call site (initial load and lang toggle) passes the guard in both hero pages",
+};
+
+function runTask8() {
+  // (1) guarda CSS do shimmer no <style> das duas páginas
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      const style = html.match(/<style\b[^>]*>([\s\S]*?)<\/style>/i);
+      const css = style ? style[1] : "";
+      const media = css.match(
+        /@media[^{]*prefers-reduced-motion:\s*reduce[^{]*\{([\s\S]*?)\}\s*\}/,
+      );
+      if (!media) {
+        problems.push(
+          `${pageName}: o <style> não tem bloco @media (prefers-reduced-motion: reduce) — a varredura do shimmer anima sem guarda`,
+        );
+        continue;
+      }
+      if (!/\.shimmer::after\s*\{[^}]*animation:\s*none/.test(media[1])) {
+        problems.push(
+          `${pageName}: o bloco @media não desliga a varredura do shimmer (animation: none em .shimmer::after)`,
+        );
+      }
+    }
+    check(
+      NAMES_TASK8.shimmer,
+      problems.length === 0,
+      problems.join("; ") ||
+        "o <style> das duas páginas traz @media (prefers-reduced-motion: reduce) com animation: none em .shimmer::after",
+    );
+  }
+
+  // (2) o decode consulta reduceMotion e, quando setado, escreve o texto
+  //     final direto — sem loop de scramble em requestAnimationFrame; os
+  //     dois pontos de chamada (carga inicial + toggle) passam a guarda
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const js = inlineScripts(readFileSync(pagePath, "utf8"));
+      const fn = js.match(
+        /function\s+decode\s*\(\s*el\s*,\s*text\s*,\s*reduceMotion\s*\)\s*\{([\s\S]*?)\n {6}\}/,
+      );
+      if (!fn) {
+        problems.push(
+          `${pageName}: decode não assina (el, text, reduceMotion) — o caminho do decode não consulta a guarda`,
+        );
+        continue;
+      }
+      const guard = fn[1].match(/if\s*\(\s*reduceMotion\s*\)\s*\{([\s\S]*?)\}/);
+      if (!guard) {
+        problems.push(`${pageName}: decode não tem o ramo if (reduceMotion)`);
+      } else {
+        if (!/\.textContent\s*=\s*text\b/.test(guard[1])) {
+          problems.push(`${pageName}: o ramo if (reduceMotion) não escreve o texto final direto`);
+        }
+        if (!/\breturn\b/.test(guard[1])) {
+          problems.push(`${pageName}: o ramo if (reduceMotion) não encerra antes do scramble (sem return)`);
+        }
+        if (/requestAnimationFrame/.test(guard[1])) {
+          problems.push(`${pageName}: o ramo if (reduceMotion) ainda passa pelo loop de rAF`);
+        }
+      }
+      // A guarda vem do matchMedia que a página calcula no escopo
+      // compartilhado — declarado antes da primeira chamada de decode
+      // (carga inicial), senão a primeira decodificação sai sem guarda.
+      const declIdx = js.search(
+        /var\s+reduceMotion\s*=\s*window\.matchMedia\(\s*["'][^"']*prefers-reduced-motion/,
+      );
+      const firstCallIdx = js.indexOf("decode(document.querySelector");
+      if (declIdx === -1) {
+        problems.push(
+          `${pageName}: sem var reduceMotion = window.matchMedia(...) no escopo compartilhado do script`,
+        );
+      } else if (firstCallIdx !== -1 && declIdx > firstCallIdx) {
+        problems.push(
+          `${pageName}: reduceMotion é declarado DEPOIS da primeira chamada de decode — a carga inicial decodifica sem a guarda`,
+        );
+      }
+      const totalCalls = (js.match(/decode\(document\.querySelector/g) || []).length;
+      const guardedCalls = (
+        js.match(/decode\(document\.querySelector\([^)]*\)[^;]*?,\s*reduceMotion\s*\)/g) || []
+      ).length;
+      if (totalCalls < 2) {
+        problems.push(
+          `${pageName}: esperava 2 chamadas de decode (carga inicial + re-decode do toggle), achei ${totalCalls}`,
+        );
+      } else if (guardedCalls !== totalCalls) {
+        problems.push(
+          `${pageName}: nem toda chamada de decode passa o reduceMotion (${guardedCalls} de ${totalCalls})`,
+        );
+      }
+    }
+    check(
+      NAMES_TASK8.decode,
+      problems.length === 0,
+      problems.join("; ") ||
+        "decode assina (el, text, reduceMotion), escreve o texto final direto sem rAF quando a guarda está setada e as duas chamadas (carga inicial + toggle) passam o matchMedia nas duas páginas",
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -1049,13 +1180,13 @@ if (argv.length === 0) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8]");
   process.exitCode = 2;
 }
 

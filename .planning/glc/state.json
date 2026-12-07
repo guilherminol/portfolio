@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T16:39:39.298Z",
+  "updated_at": "2026-12-07T16:48:07.498Z",
   "position": {
     "unit": "figma-wireframes",
-    "task": 7,
+    "task": 8,
     "status": "reviewing",
     "base": "6465bda7e0717b99baeabbc1c88e099d717e51a0"
   },
@@ -19,8 +19,8 @@
         "answer": "Sim",
         "recorded_at": "2026-12-06T11:35:30-03:00"
       },
-      "tasks_total": 7,
-      "tasks_done": 7,
+      "tasks_total": 8,
+      "tasks_done": 8,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(figma-wireframes): scaffold foundation (content.js, index, approvals)",
@@ -29,6 +29,7 @@
         "fix(figma-wireframes): interactive dot field on hover",
         "fix(figma-wireframes): dot field membrane behavior from kokonut demo",
         "fix(figma-wireframes): lang toggle applies content before replaceState",
+        "fix(figma-wireframes): reduced motion guards for shimmer and decode",
         "feat(figma-wireframes): remaining dobras and neutral modal wireframes"
       ]
     }
@@ -75,13 +76,19 @@
       "title": "Toggle PT|EN aplica o conteúdo antes de tocar na URL — replaceState protegido nas 18 páginas",
       "commit_message": "fix(figma-wireframes): lang toggle applies content before replaceState",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Guarda de movimento reduzido — @media desliga a varredura do shimmer e o decode escreve o texto final direto sem rAF nos dois hero pages",
+      "commit_message": "fix(figma-wireframes): reduced motion guards for shimmer and decode",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T16:38:38.491Z",
+    "last_run": "2026-12-07T16:47:06.344Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 21
+    "pass_count": 23
   },
   "baseline_red": null,
   "velocity": {

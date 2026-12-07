@@ -1,0 +1,12 @@
+{
+  "task": 8,
+  "unit": "figma-wireframes",
+  "command": "node prototypes/wireframes/check.mjs --task8",
+  "exit_code": 1,
+  "failing": [
+    "task8: the page style carries an @media (prefers-reduced-motion: reduce) block that disables the shimmer sweep (animation: none on .shimmer::after) in both hero pages",
+    "task8: decode consults the reduceMotion matchMedia result and writes the final text directly without the rAF scramble loop when it is set — every call site (initial load and lang toggle) passes the guard in both hero pages"
+  ],
+  "output_tail": "TAP version 13\n1..2\nnot ok 1 - task8: the page style carries an @media (prefers-reduced-motion: reduce) block that disables the shimmer sweep (animation: none on .shimmer::after) in both hero pages\n  # hero.desktop.html: o <style> não tem bloco @media (prefers-reduced-motion: reduce) — a varredura do shimmer anima sem guarda; hero.mobile.html: o <style> não tem bloco @media (prefers-reduced-motion: reduce) — a varredura do shimmer anima sem guarda\nnot ok 2 - task8: decode consults the reduceMotion matchMedia result and writes the final text directly without the rAF scramble loop when it is set — every call site (initial load and lang toggle) passes the guard in both hero pages\n  # hero.desktop.html: decode não assina (el, text, reduceMotion) — o caminho do decode não consulta a guarda; hero.mobile.html: decode não assina (el, text, reduceMotion) — o caminho do decode não consulta a guarda\n# tests 2\n# pass 0\n# fail 2",
+  "recorded_at": "2026-12-07T16:45:41.114Z"
+}
