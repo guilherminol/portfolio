@@ -21,6 +21,7 @@
 //   node prototypes/wireframes/check.mjs --task13 → asserções da tarefa 13 (altura real do gap entre blocos do terminal)
 //   node prototypes/wireframes/check.mjs --task14 → asserções da tarefa 14 (índice descreve as animações reais)
 //   node prototypes/wireframes/check.mjs --tokens → asserções da fundação de tema (unidade design-tokens-handoff)
+//   node prototypes/wireframes/check.mjs --hero-hifi → asserções do hero hi-fi nos dois temas (unidade design-tokens-handoff, tarefa 2)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -278,7 +279,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -1909,6 +1910,161 @@ function runTokens() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 2 (unidade design-tokens-handoff) — hero hi-fi nos dois temas: as
+// duas páginas do hero trocam a pele cinza da era wireframe pela skin
+// semântica de tokens.css (dark Lima + light lime), sem tocar em estrutura,
+// textos ou comportamento (membrana, shimmer, magnificação, PT|EN e as
+// guardas de movimento reduzido ficam intocados). Asserções, ADITIVAS — os
+// modos e nomes anteriores não mudam:
+//   (1) ZERO utilities com "neutral-" nas duas páginas — a era cinza acabou
+//   (2) as classes semânticas do mapping da tarefa 1 estão em uso (bg-bg,
+//       bg-surface, border-border, text-text-1/2/3, text-accent)
+//   (3) o acento consome o token — elementos de acento usam text-accent /
+//       bg-accent / border-accent e o estilo da página referencia var(--accent
+//   (4) fontes ativas: a página consome as famílias do token — var(--font-mono)
+//       / var(--font-sans) no estilo/markup ou classes font-mono / font-sans
+// ---------------------------------------------------------------------------
+
+const NAMES_HERO_HIFI = {
+  noNeutral:
+    "herohifi: zero utilities containing neutral- remain in hero.desktop.html or hero.mobile.html — the gray wireframe era is over",
+  semantic:
+    "herohifi: the semantic classes from the task-1 mapping (bg-bg, bg-surface, border-border, text-text-1/2/3, text-accent) are in use in both hero pages",
+  accent:
+    "herohifi: the accent consumes the token — accent elements use text-accent/bg-accent/border-accent and the page style references var(--accent in both hero pages",
+  fonts:
+    "herohifi: the token font families are active — the page consumes var(--font-mono)/var(--font-sans) or carries font-mono/font-sans classes in both hero pages",
+};
+
+// HTML sem os blocos <script> — o markup e o <style> que o navegador de fato
+// aplica. O tailwind.config inline (que referencia as vars desde a tarefa 1)
+// não vale como consumo: as asserções olham só o que sobra depois do corte.
+function markupWithoutScripts(html) {
+  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+}
+
+function runHeroHifi() {
+  const requiredClasses = [
+    "bg-bg", "bg-surface", "border-border",
+    "text-text-1", "text-text-2", "text-text-3",
+    "text-accent",
+  ];
+
+  // (1) zero utilities neutral- nas duas páginas
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      const hits = html.match(/neutral-[\w./-]+/g) ?? [];
+      if (hits.length > 0) {
+        problems.push(
+          `${pageName} ainda tem ${hits.length} ocorrência(s) de utilities neutral- (${[...new Set(hits)].slice(0, 8).join(", ")}) — a era cinza do wireframe não acabou`,
+        );
+      }
+    }
+    check(
+      NAMES_HERO_HIFI.noNeutral,
+      problems.length === 0,
+      problems.join("; ") ||
+        "nenhuma utility neutral- sobra nas duas páginas do hero",
+    );
+  }
+
+  // (2) as classes semânticas do mapping da tarefa 1 em uso
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const markup = markupWithoutScripts(readFileSync(pagePath, "utf8"));
+      const missing = requiredClasses.filter(
+        (cls) => !new RegExp(`["'\\s:]${cls}(?=[\\s"']|$)`).test(markup),
+      );
+      if (missing.length > 0) {
+        problems.push(`${pageName}: classes semânticas ausentes: ${missing.join(", ")}`);
+      }
+    }
+    check(
+      NAMES_HERO_HIFI.semantic,
+      problems.length === 0,
+      problems.join("; ") ||
+        "as duas páginas usam bg-bg, bg-surface, border-border, text-text-1/2/3 e text-accent do mapping da tarefa 1",
+    );
+  }
+
+  // (3) o acento consome o token: utility de acento no markup + var(--accent
+  //     referenciada no estilo/markup da página
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const markup = markupWithoutScripts(readFileSync(pagePath, "utf8"));
+      const hasAccentUtility = /["'\s:](?:hover:)?(?:text|bg|border)-accent(?=[\s"']|$)/.test(markup);
+      const hasAccentVar = /var\(--accent[-)]/.test(markup);
+      if (!hasAccentUtility) {
+        problems.push(
+          `${pageName}: nenhum elemento de acento usa text-accent/bg-accent/border-accent — o acento não consome o token`,
+        );
+      }
+      if (!hasAccentVar) {
+        problems.push(
+          `${pageName}: o estilo da página não referencia var(--accent...) — o acento não vem de tokens.css`,
+        );
+      }
+    }
+    check(
+      NAMES_HERO_HIFI.accent,
+      problems.length === 0,
+      problems.join("; ") ||
+        "o acento consome o token nas duas páginas (utilities text/bg/border-accent + var(--accent...) no estilo)",
+    );
+  }
+
+  // (4) fontes ativas: as famílias do token em consumo real
+  {
+    const problems = [];
+    for (const pageName of HERO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const markup = markupWithoutScripts(readFileSync(pagePath, "utf8"));
+      const mono = /\bfont-mono\b/.test(markup) || /var\(--font-mono\)/.test(markup);
+      const sans = /\bfont-sans\b/.test(markup) || /var\(--font-sans\)/.test(markup);
+      if (!mono) {
+        problems.push(
+          `${pageName}: a família mono do token não está ativa — sem var(--font-mono) no estilo e sem classe font-mono no markup`,
+        );
+      }
+      if (!sans) {
+        problems.push(
+          `${pageName}: a família sans do token não está ativa — sem var(--font-sans) no estilo e sem classe font-sans no markup`,
+        );
+      }
+    }
+    check(
+      NAMES_HERO_HIFI.fonts,
+      problems.length === 0,
+      problems.join("; ") ||
+        "as duas páginas consomem as famílias do token (var(--font-mono)/var(--font-sans) ou classes font-mono/font-sans)",
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -1916,19 +2072,19 @@ const argv = process.argv.slice(2);
 let selected = null;
 if (argv.length === 0) {
   selected = Object.keys(MODES); // sem argumento: todas as suítes implementadas
-} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens")) {
+} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi")) {
   const id = argv[0].slice(2);
   if (!Object.prototype.hasOwnProperty.call(MODES, id)) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi]");
   process.exitCode = 2;
 }
 

@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T18:46:42.519Z",
+  "updated_at": "2026-12-07T18:56:43.526Z",
   "position": {
     "unit": "design-tokens-handoff",
-    "task": 1,
+    "task": 2,
     "status": "executing",
     "base": "d88884625b221245d9267007a68d5fd62474f81b"
   },
@@ -55,7 +55,7 @@
         "recorded_at": "2026-12-07T15:34:15-03:00"
       },
       "tasks_total": 3,
-      "tasks_done": 1,
+      "tasks_done": 2,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(design-tokens-handoff): tokens.css and theme-aware scaffolding",
@@ -154,13 +154,19 @@
       "title": "Fundação de tema — tokens.css com os dois temas completos, tailwind.config inline mapeando as cores semânticas e botão de tema nas 18 páginas de conteúdo",
       "commit_message": "feat(design-tokens-handoff): tokens.css and theme-aware scaffolding",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Hero hi-fi nos dois temas — as duas páginas do hero trocam o cinza do wireframe pela skin semântica de tokens.css (acento Lima no badge/título/CTA/progresso, tinta do Dot Field por tema, fontes do token)",
+      "commit_message": "feat(design-tokens-handoff): hero hi-fi in both themes",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T18:46:09.261Z",
+    "last_run": "2026-12-07T18:55:54.476Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 38
+    "pass_count": 42
   },
   "baseline_red": null,
   "velocity": {

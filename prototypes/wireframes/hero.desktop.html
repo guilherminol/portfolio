@@ -38,8 +38,11 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <script src="content.js"></script>
   <style>
-    body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
-    /* H4A Shimmer Button — varredura em tom escuro translúcido sobre o botão claro */
+    /* Corpo e títulos na família mono do token (--font-mono de tokens.css);
+       o corpo corrido (subtítulo) troca para font-sans no markup */
+    body { font-family: var(--font-mono); }
+    /* H4A Shimmer Button — varredura em tom escuro translúcido sobre o acento
+       do botão (rgba(24, 24, 27, 0.14) — legível sobre o Lima dark e o lime light) */
     @keyframes shimmer-sweep {
       0% { transform: translateX(-160%); }
       55%, 100% { transform: translateX(260%); }
@@ -67,11 +70,15 @@
     .thinking-dot { animation: thinking-blink 1.4s ease-in-out infinite; }
     .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
     .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
-    /* H1D Dot Field — tinta cinza neutra fixa (o halftone lê a cor do canvas)
-       e máscara radial: desvanece nas bordas e acalma o centro, onde o
-       conteúdo senta (duas camadas de máscara compostas por interseção) */
+    /* H2A — brilho do acento atrás do título: var(--accent-glow) troca de tema
+       junto com o data-theme (Lima translúcido no dark, lime contido no light) */
+    .title-glow { text-shadow: 0 0 24px var(--accent-glow), 0 0 64px var(--accent-glow); }
+    /* H1D Dot Field — tinta do tema: var(--dot-ink) de tokens.css (clara no
+       dark, escura no light; o halftone lê a cor do canvas) e máscara radial:
+       desvanece nas bordas e acalma o centro, onde o conteúdo senta (duas
+       camadas de máscara compostas por interseção) */
     #dot-field {
-      color: #d4d4d4;
+      color: var(--dot-ink);
       -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 40%, transparent 100%), radial-gradient(ellipse 34% 22% at 50% 50%, rgba(0, 0, 0, 0.35), #000 100%);
       -webkit-mask-composite: source-in;
       mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 40%, transparent 100%), radial-gradient(ellipse 34% 22% at 50% 50%, rgba(0, 0, 0, 0.35), #000 100%);
@@ -79,63 +86,63 @@
     }
   </style>
 </head>
-<body class="bg-neutral-950 text-neutral-300 antialiased">
+<body class="bg-bg text-text-2 antialiased">
 
   <!-- G2A Scroll progress (default; a escolha final acontece na validação) -->
-  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-neutral-300"></div>
+  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-accent"></div>
 
   <!-- Página fixa de 1440px sobre fundo mais escuro (moldura do wireframe) -->
-  <div class="relative mx-auto min-h-screen w-[1440px] border-x border-neutral-800 bg-neutral-900">
+  <div class="relative mx-auto min-h-screen w-[1440px] border-x border-border bg-surface">
 
     <!-- G5A Header -->
-    <header class="sticky top-0 z-40 border-b border-neutral-800 bg-neutral-900/95 backdrop-blur">
+    <header class="sticky top-0 z-40 border-b border-border bg-surface backdrop-blur">
       <div class="flex h-16 items-center px-12 text-sm">
         <div class="flex-1">
-          <span data-i18n="header.brand" class="font-semibold text-neutral-100"></span>
+          <span data-i18n="header.brand" class="font-semibold text-text-1"></span>
         </div>
-        <div data-i18n="header.clock" class="flex-1 text-center text-xs text-neutral-500"></div>
+        <div data-i18n="header.clock" class="flex-1 text-center text-xs text-text-3"></div>
         <div class="flex flex-1 items-center justify-end gap-3">
           <button id="theme-toggle" type="button" aria-label="Alternar tema (dark/light)" title="Alternar tema dark/light"
-            class="rounded-md border border-neutral-700 px-2.5 py-1.5 text-xs text-neutral-200 hover:bg-neutral-800">
+            class="rounded-md border border-border px-2.5 py-1.5 text-xs text-text-2 hover:bg-bg hover:text-text-1">
             <span aria-hidden="true">◐</span>
           </button>
           <button id="lang-toggle" type="button"
-            class="rounded-md border border-neutral-700 px-3 py-1.5 text-xs text-neutral-200 hover:bg-neutral-800">
+            class="rounded-md border border-border px-3 py-1.5 text-xs text-text-2 hover:bg-bg hover:text-text-1">
             <span data-i18n="globals.langToggle"></span>
           </button>
           <kbd data-i18n="globals.cmdHint"
-            class="rounded-md border border-neutral-700 px-2 py-1 text-xs text-neutral-500"></kbd>
+            class="rounded-md border border-border px-2 py-1 text-xs text-text-3"></kbd>
         </div>
       </div>
     </header>
 
     <!-- Dobra 1 · Hero -->
     <main class="relative overflow-hidden">
-      <!-- H1D Dot Field — pontos cinza animados em canvas -->
+      <!-- H1D Dot Field — pontos animados em canvas com a tinta do tema -->
       <canvas id="dot-field" aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
 
       <section class="relative z-10 flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-28 py-28 text-center">
 
         <!-- H3A Badge de status -->
-        <p class="inline-flex items-center gap-2.5 rounded-full border border-neutral-700 bg-neutral-800/70 px-4 py-1.5 text-xs text-neutral-300">
-          <span class="h-2 w-2 rounded-full bg-neutral-300" aria-hidden="true"></span>
+        <p class="inline-flex items-center gap-2.5 rounded-full border border-accent bg-surface px-4 py-1.5 text-xs text-accent">
+          <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
           <span data-i18n="hero.badge"></span>
         </p>
 
         <!-- H2A Hyper Text — decodifica na carga e re-decodifica na troca PT | EN -->
         <h1 data-i18n="hero.title"
-          class="mt-8 min-h-[1.2em] max-w-5xl text-6xl font-bold tracking-tight text-neutral-100"></h1>
+          class="title-glow mt-8 min-h-[1.2em] max-w-5xl text-6xl font-bold tracking-tight text-text-1"></h1>
 
-        <p data-i18n="hero.subtitle" class="mt-6 max-w-3xl text-lg leading-relaxed text-neutral-400"></p>
+        <p data-i18n="hero.subtitle" class="mt-6 max-w-3xl font-sans text-lg leading-relaxed text-text-2"></p>
 
         <!-- H4A Shimmer Button (primário) + secundário -->
         <div class="mt-12 flex items-center gap-5">
           <button id="cta-primary" type="button"
-            class="shimmer rounded-lg bg-neutral-100 px-9 py-4 text-base font-semibold text-neutral-900 hover:bg-neutral-200">
+            class="shimmer rounded-lg bg-accent px-9 py-4 text-base font-semibold text-bg hover:bg-[var(--accent-hover)]">
             <span data-i18n="hero.ctaPrimary"></span>
           </button>
           <button id="cta-secondary" type="button"
-            class="rounded-lg border border-neutral-600 px-9 py-4 text-base text-neutral-200 hover:bg-neutral-800">
+            class="rounded-lg border border-border px-9 py-4 text-base text-text-2 hover:border-accent hover:bg-surface hover:text-text-1">
             <span data-i18n="hero.ctaSecondary"></span>
           </button>
         </div>
@@ -143,38 +150,38 @@
       </section>
     </main>
 
-    <!-- G1A Floating Dock — ícones como placeholders cinza (rótulos via aria-label) -->
+    <!-- G1A Floating Dock — ícones como placeholders (rótulos via aria-label) -->
     <nav aria-label="dock"
-      class="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-neutral-700 bg-neutral-900/90 px-4 py-3">
+      class="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3">
       <button type="button" data-i18n-aria="globals.dock.github"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.linkedin"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.email"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.cv"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.chat"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
     </nav>
 
     <!-- G3A Following Pointer + G4A Thinking State — a etiqueta do agente segue o cursor -->
     <div id="agent-tag" data-follow="cursor"
-      class="pointer-events-none fixed left-0 top-0 z-[55] hidden items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-3.5 py-1.5 text-xs text-neutral-400">
+      class="pointer-events-none fixed left-0 top-0 z-[55] hidden items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs text-text-2">
       <span class="flex gap-1" aria-hidden="true">
-        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
-        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
-        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
       </span>
       <span data-i18n="globals.buildingContext"></span>
     </div>
