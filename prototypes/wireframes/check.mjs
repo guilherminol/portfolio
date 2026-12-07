@@ -26,6 +26,7 @@
 //   node prototypes/wireframes/check.mjs --modal-toggle → asserções do toggle de tema dentro dos diálogos dos modais (unidade design-tokens-handoff, tarefa 5)
 //   node prototypes/wireframes/check.mjs --aa-contrast → asserções do contraste AA do --text-3 nos dois temas (unidade design-tokens-handoff, tarefa 6)
 //   node prototypes/wireframes/check.mjs --progress-token → asserções da barra de progresso de scroll consumindo var(--progress) (unidade design-tokens-handoff, tarefa 7)
+//   node prototypes/wireframes/check.mjs --svg-stroke → asserções do atributo SVG morto do beam (unidade design-tokens-handoff, tarefa 8)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -283,7 +284,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi, spread: runSpread, responsive: runResponsive, "modal-toggle": runModalToggle, "aa-contrast": runAaContrast, "progress-token": runProgressToken };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi, spread: runSpread, responsive: runResponsive, "modal-toggle": runModalToggle, "aa-contrast": runAaContrast, "progress-token": runProgressToken, "svg-stroke": runSvgStroke };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -2710,6 +2711,84 @@ function runProgressToken() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 8 (unidade design-tokens-handoff, achado F4 da review) — o <line> do
+// beam carregava stroke="var(--beam-stroke)" como ATRIBUTO de apresentação
+// SVG. Atributos de apresentação não resolvem custom properties (var()); o
+// beam só funciona porque a regra CSS .beam-line { stroke: var(--beam-stroke) }
+// aplica o mesmo valor. O atributo é código morto que ensina o padrão errado
+// para a Fase 2. Asserções, ADITIVAS — os modos e nomes anteriores não mudam:
+//   (1) ZERO ocorrência do padrão stroke="var( em nenhuma das duas páginas do
+//       bento — o atributo morto saiu
+//   (2) o mecanismo que funciona segue no lugar — a regra .beam-line com
+//       stroke: e var(--beam-stroke) no <style> das duas páginas
+// ---------------------------------------------------------------------------
+
+const BENTO_PAGES = ["bento.desktop.html", "bento.mobile.html"];
+
+const NAMES_SVG_STROKE = {
+  noDeadAttr:
+    'svgstroke: no stroke="var( presentation attribute remains in bento.desktop.html or bento.mobile.html — svg presentation attributes do not resolve var() and the dead attribute teaches the wrong pattern to Fase 2',
+  cssRule:
+    "svgstroke: the .beam-line CSS rule consuming var(--beam-stroke) (stroke: with the token) still exists in both bento pages — the working theme-aware mechanism is untouched",
+};
+
+function runSvgStroke() {
+  // (1) o atributo morto stroke="var( saiu das duas páginas
+  {
+    const problems = [];
+    for (const pageName of BENTO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      const hits = html.match(/stroke\s*=\s*["']var\(/gi) ?? [];
+      if (hits.length > 0) {
+        problems.push(
+          `${pageName} ainda tem ${hits.length} atributo de apresentação stroke="var(..." — atributos SVG não resolvem var(); o traço vem só da regra CSS .beam-line`,
+        );
+      }
+    }
+    check(
+      NAMES_SVG_STROKE.noDeadAttr,
+      problems.length === 0,
+      problems.join("; ") ||
+        'nenhum atributo stroke="var(..." sobra nas duas páginas do bento — o traço do beam vem só da regra CSS .beam-line',
+    );
+  }
+
+  // (2) o mecanismo que funciona segue no lugar: a regra .beam-line consome o token
+  {
+    const problems = [];
+    for (const pageName of BENTO_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      const style = html.match(/<style\b[^>]*>([\s\S]*?)<\/style>/i);
+      const css = style ? style[1] : "";
+      const rule = css.match(/\.beam-line\s*\{[^}]*\}/);
+      if (!rule) {
+        problems.push(`${pageName}: sem a regra .beam-line no <style> — o beam perde o traço`);
+      } else if (!/stroke\s*:\s*var\(--beam-stroke\)/.test(rule[0])) {
+        problems.push(
+          `${pageName}: a regra .beam-line não consome var(--beam-stroke) — o traço não troca com o tema`,
+        );
+      }
+    }
+    check(
+      NAMES_SVG_STROKE.cssRule,
+      problems.length === 0,
+      problems.join("; ") ||
+        "a regra .beam-line com stroke: var(--beam-stroke) segue no <style> das duas páginas — o mecanismo que funciona fica intocado",
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -2717,19 +2796,19 @@ const argv = process.argv.slice(2);
 let selected = null;
 if (argv.length === 0) {
   selected = Object.keys(MODES); // sem argumento: todas as suítes implementadas
-} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi" || argv[0] === "--spread" || argv[0] === "--responsive" || argv[0] === "--modal-toggle" || argv[0] === "--aa-contrast" || argv[0] === "--progress-token")) {
+} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi" || argv[0] === "--spread" || argv[0] === "--responsive" || argv[0] === "--modal-toggle" || argv[0] === "--aa-contrast" || argv[0] === "--progress-token" || argv[0] === "--svg-stroke")) {
   const id = argv[0].slice(2);
   if (!Object.prototype.hasOwnProperty.call(MODES, id)) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle|--aa-contrast|--progress-token]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle|--aa-contrast|--progress-token|--svg-stroke]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle|--aa-contrast|--progress-token]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle|--aa-contrast|--progress-token|--svg-stroke]");
   process.exitCode = 2;
 }
 

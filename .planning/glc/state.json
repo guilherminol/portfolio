@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T22:39:36.461Z",
+  "updated_at": "2026-12-07T22:44:34.516Z",
   "position": {
     "unit": "design-tokens-handoff",
-    "task": 7,
+    "task": 8,
     "status": "reviewing",
     "base": "d88884625b221245d9267007a68d5fd62474f81b"
   },
@@ -54,8 +54,8 @@
         "answer": "Sim",
         "recorded_at": "2026-12-07T15:34:15-03:00"
       },
-      "tasks_total": 7,
-      "tasks_done": 7,
+      "tasks_total": 8,
+      "tasks_done": 8,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(design-tokens-handoff): tokens.css and theme-aware scaffolding",
@@ -64,7 +64,8 @@
         "fix(design-tokens-handoff): responsive layout without horizontal scroll",
         "fix(design-tokens-handoff): theme toggle inside modal dialogs",
         "fix(design-tokens-handoff): dark text-3 token passes AA contrast",
-        "fix(design-tokens-handoff): scroll progress consumes progress token"
+        "fix(design-tokens-handoff): scroll progress consumes progress token",
+        "fix(design-tokens-handoff): remove dead svg stroke attribute"
       ]
     }
   ],
@@ -194,13 +195,19 @@
       "title": "Progresso de scroll no token (achado F3 da review) — a barra das 18 páginas deixa bg-accent e consome var(--progress); o comentário do --space-* declara a escala como contrato de produção da Fase 2",
       "commit_message": "fix(design-tokens-handoff): scroll progress consumes progress token",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Atributo SVG morto do beam removido (achado F4 da review) — presentation attribute não resolve var(); o traço segue da regra CSS .beam-line com var(--beam-stroke) nas duas páginas do bento; modo --svg-stroke novo no check",
+      "commit_message": "fix(design-tokens-handoff): remove dead svg stroke attribute",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T22:39:03.803Z",
+    "last_run": "2026-12-07T22:44:02.350Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 56
+    "pass_count": 58
   },
   "baseline_red": null,
   "velocity": {

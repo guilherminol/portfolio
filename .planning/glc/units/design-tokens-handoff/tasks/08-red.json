@@ -1,0 +1,11 @@
+{
+  "task": 8,
+  "unit": "design-tokens-handoff",
+  "command": "node prototypes/wireframes/check.mjs --svg-stroke",
+  "exit_code": 1,
+  "failing": [
+    "svgstroke: no stroke=\"var( presentation attribute remains in bento.desktop.html or bento.mobile.html — svg presentation attributes do not resolve var() and the dead attribute teaches the wrong pattern to Fase 2"
+  ],
+  "output_tail": "TAP version 13\n1..2\nnot ok 1 - svgstroke: no stroke=\"var( presentation attribute remains in bento.desktop.html or bento.mobile.html — svg presentation attributes do not resolve var() and the dead attribute teaches the wrong pattern to Fase 2\n  # bento.desktop.html ainda tem 1 atributo de apresentação stroke=\"var(...\" — atributos SVG não resolvem var(); o traço vem só da regra CSS .beam-line; bento.mobile.html ainda tem 1 atributo de apresentação stroke=\"var(...\" — atributos SVG não resolvem var(); o traço vem só da regra CSS .beam-line\nok 2 - svgstroke: the .beam-line CSS rule consuming var(--beam-stroke) (stroke: with the token) still exists in both bento pages — the working theme-aware mechanism is untouched\n# tests 2\n# pass 1\n# fail 1\n",
+  "recorded_at": "2026-12-07T22:43:31.691Z"
+}
