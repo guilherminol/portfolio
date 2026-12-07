@@ -15,6 +15,7 @@
 //   node prototypes/wireframes/check.mjs --task7  → asserções da tarefa 7 (ordem do toggle PT|EN)
 //   node prototypes/wireframes/check.mjs --task8  → asserções da tarefa 8 (guarda de movimento reduzido)
 //   node prototypes/wireframes/check.mjs --task9  → asserções da tarefa 9 (links de CV/llms.txt como placeholders)
+//   node prototypes/wireframes/check.mjs --task10 → asserções da tarefa 10 (magnificação do dock G1A nas 16 páginas)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -272,7 +273,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9 };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10 };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -1280,6 +1281,124 @@ function runTask9() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 10 — conserto F4 da review: a escolha G1A (dock flutuante com
+// magnificação estilo macOS) só existia nas DUAS páginas do hero — as 16
+// páginas da tarefa 3 carregavam dock estático (o hover só trocava a cor de
+// fundo). O mecanismo do hero é portado para as 16:
+//   (1) regra CSS do hover com escala — .dock-btn com transition de transform
+//       e .dock-btn:hover { transform: scale( — nas 16 páginas
+//   (2) magnificação por proximidade em JS nas 8 páginas DESKTOP — função
+//       startDockMagnification(dock) (mesma assinatura do hero) com listener
+//       de mousemove no dock: distância do cursor ao centro do botão via
+//       getBoundingClientRect + e.clientX e scale aplicado ao botão; a
+//       ativação só roda fora da guarda de movimento reduzido (!reduceMotion)
+// ---------------------------------------------------------------------------
+
+// Desktop = sufixo .desktop.html — as mobile de 390px são touch, sem
+// mousemove: lá basta o hover do CSS (mesmo padrão do hero.mobile.html)
+const TASK10_DESKTOP_PAGES = TASK3_PAGES.filter((name) => name.endsWith(".desktop.html"));
+
+const NAMES_TASK10 = {
+  hover:
+    "task10: dock hover scale rule (.dock-btn transition + .dock-btn:hover with transform: scale) exists in all 16 pages",
+  js:
+    "task10: each desktop page magnifies the dock by cursor proximity — startDockMagnification(dock) with mousemove, getBoundingClientRect + clientX and scale applied to .dock-btn, activated only outside the reduced-motion guard",
+};
+
+// Corpo da função startDockMagnification do JS embutido da página — o recorte
+// evita que outro mousemove da página (etiqueta do agente) vala como dock.
+function dockMagnificationBody(js) {
+  const m = js.match(/function\s+startDockMagnification\s*\(\s*dock\s*\)\s*\{([\s\S]*?)\n {6}\}/);
+  return m ? m[1] : "";
+}
+
+function runTask10() {
+  // (1) regra CSS do hover com escala nas 16 páginas
+  {
+    const problems = [];
+    for (const pageName of TASK3_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const style = readFileSync(pagePath, "utf8").match(/<style\b[^>]*>([\s\S]*?)<\/style>/i);
+      const css = style ? style[1] : "";
+      if (!/\.dock-btn\s*\{[^}]*transition:\s*transform/.test(css)) {
+        problems.push(`${pageName}: sem .dock-btn { transition: transform ... no <style>`);
+      }
+      if (!/\.dock-btn:hover\s*\{[^}]*transform:\s*scale\(/.test(css)) {
+        problems.push(`${pageName}: sem .dock-btn:hover { transform: scale( — o dock fica estático`);
+      }
+    }
+    check(
+      NAMES_TASK10.hover,
+      problems.length === 0,
+      problems.join("; ") ||
+        "as 16 páginas têm .dock-btn com transition de transform e .dock-btn:hover com transform: scale no <style>",
+    );
+  }
+
+  // (2) magnificação por proximidade em JS nas 8 páginas desktop
+  {
+    const problems = [];
+    for (const pageName of TASK10_DESKTOP_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const js = inlineScripts(readFileSync(pagePath, "utf8"));
+      const body = dockMagnificationBody(js);
+      if (body === "") {
+        problems.push(`${pageName}: sem function startDockMagnification(dock) no script embutido`);
+        continue;
+      }
+      const checks = [
+        {
+          ok: /addEventListener\(\s*["']mousemove["']/.test(body),
+          why: "o dock não tem listener de mousemove",
+        },
+        {
+          ok: /querySelectorAll\(\s*["']\.dock-btn["']\s*\)/.test(body),
+          why: 'a magnificação não alcança os botões (sem querySelectorAll(".dock-btn"))',
+        },
+        {
+          ok: /getBoundingClientRect\(\)/.test(body),
+          why: "sem getBoundingClientRect — não há distância ao centro do botão",
+        },
+        {
+          ok: /e\.clientX/.test(body),
+          why: "sem e.clientX — a escala não segue o cursor",
+        },
+        {
+          ok: /style\.transform\s*=\s*["']scale\(/.test(body),
+          why: 'sem style.transform = "scale(" — o botão não cresce',
+        },
+        {
+          ok: /addEventListener\(\s*["']mouseleave["']/.test(body),
+          why: "sem mouseleave para devolver a escala ao repouso",
+        },
+      ];
+      for (const c of checks) {
+        if (!c.ok) problems.push(`${pageName}: ${c.why}`);
+      }
+      if (!/if\s*\(\s*!reduceMotion\s*\)\s*startDockMagnification\(/.test(js)) {
+        problems.push(
+          `${pageName}: a ativação do mousemove não está sob a guarda !reduceMotion`,
+        );
+      }
+    }
+    check(
+      NAMES_TASK10.js,
+      problems.length === 0,
+      problems.join("; ") ||
+        "as 8 páginas desktop magnificam o dock por proximidade do cursor (startDockMagnification com mousemove + getBoundingClientRect + clientX + scale) sob a guarda !reduceMotion",
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -1293,13 +1412,13 @@ if (argv.length === 0) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10]");
   process.exitCode = 2;
 }
 

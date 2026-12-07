@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T16:55:31.791Z",
+  "updated_at": "2026-12-07T17:02:40.240Z",
   "position": {
     "unit": "figma-wireframes",
-    "task": 9,
+    "task": 10,
     "status": "reviewing",
     "base": "6465bda7e0717b99baeabbc1c88e099d717e51a0"
   },
@@ -19,8 +19,8 @@
         "answer": "Sim",
         "recorded_at": "2026-12-06T11:35:30-03:00"
       },
-      "tasks_total": 9,
-      "tasks_done": 9,
+      "tasks_total": 10,
+      "tasks_done": 10,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(figma-wireframes): scaffold foundation (content.js, index, approvals)",
@@ -31,6 +31,7 @@
         "fix(figma-wireframes): lang toggle applies content before replaceState",
         "fix(figma-wireframes): reduced motion guards for shimmer and decode",
         "fix(figma-wireframes): footer cv links as commented placeholders",
+        "fix(figma-wireframes): dock magnification on all pages",
         "feat(figma-wireframes): remaining dobras and neutral modal wireframes"
       ]
     }
@@ -89,13 +90,19 @@
       "title": "Footer: links de CV e llms.txt como placeholders comentados — caminho de produção anotado para a Fase 3 (achado F3 da review)",
       "commit_message": "fix(figma-wireframes): footer cv links as commented placeholders",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Magnificação do dock G1A nas 16 páginas novas — hover com escala no CSS e proximidade do cursor no JS das 8 desktop, sob a guarda de movimento reduzido (achado F4 da review)",
+      "commit_message": "fix(figma-wireframes): dock magnification on all pages",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T16:54:34.032Z",
+    "last_run": "2026-12-07T17:02:00.927Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 25
+    "pass_count": 27
   },
   "baseline_red": null,
   "velocity": {

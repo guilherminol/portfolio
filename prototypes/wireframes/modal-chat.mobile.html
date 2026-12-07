@@ -20,6 +20,10 @@
     .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
     /* Entrada do bottom sheet (a guarda de movimento reduzido desliga) */
     .modal-enter { transition: transform 0.24s ease; }
+    /* G1A Floating Dock — em touch não tem hover de mouse: basta o :hover do
+       CSS escalar o ícone (fallback de teclado/navegador) */
+    .dock-btn { transition: transform 0.18s ease, background-color 0.15s ease; }
+    .dock-btn:hover { transform: scale(1.35); }
     /* Guarda: movimento reduzido desliga toda transição/animação da página */
     @media (prefers-reduced-motion: reduce) {
       .thinking-dot { animation: none; }

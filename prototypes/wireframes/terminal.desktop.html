@@ -22,6 +22,10 @@
     /* Cursor do terminal piscando */
     @keyframes cursor-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
     .terminal-cursor { animation: cursor-blink 1.1s steps(1) infinite; }
+    /* G1A Floating Dock — magnificação: no desktop o JS cresce o ícone sob o
+       cursor; o :hover do CSS cobre teclado e o fallback sem mousemove */
+    .dock-btn { transition: transform 0.18s ease, background-color 0.15s ease; }
+    .dock-btn:hover { transform: scale(1.35); }
     /* Guarda: movimento reduzido desliga toda transição/animação da página */
     @media (prefers-reduced-motion: reduce) {
       .thinking-dot { animation: none; }
@@ -252,6 +256,27 @@
         for (var i = 0; i < dots.length; i++) dots[i].style.animation = "none";
         if (cursor) cursor.style.animation = "none";
       }
+
+      // G1A Floating Dock — magnificação estilo macOS: o ícone sob o cursor
+      // cresce até 1.35 com decaimento suave (1.15 na borda do alcance, 1.0
+      // fora); o mousemove só liga fora da guarda de movimento reduzido
+      function startDockMagnification(dock) {
+        var buttons = dock.querySelectorAll(".dock-btn");
+        dock.addEventListener("mousemove", function (e) {
+          for (var i = 0; i < buttons.length; i++) {
+            var rect = buttons[i].getBoundingClientRect();
+            var dist = Math.abs(e.clientX - (rect.left + rect.width / 2));
+            var reach = rect.width * 1.5;
+            var scale = dist >= reach ? 1 : 1.35 - 0.2 * (dist / reach);
+            buttons[i].style.transform = "scale(" + scale.toFixed(3) + ")";
+          }
+        }, { passive: true });
+        dock.addEventListener("mouseleave", function () {
+          for (var j = 0; j < buttons.length; j++) buttons[j].style.transform = "";
+        });
+      }
+
+      if (!reduceMotion) startDockMagnification(document.querySelector('nav[aria-label="dock"]'));
     })();
   </script>
 </body>

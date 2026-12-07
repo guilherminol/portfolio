@@ -20,6 +20,10 @@
     /* Cursor do terminal piscando */
     @keyframes cursor-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
     .terminal-cursor { animation: cursor-blink 1.1s steps(1) infinite; }
+    /* G1A Floating Dock — em touch não tem hover de mouse: basta o :hover do
+       CSS escalar o ícone (fallback de teclado/navegador) */
+    .dock-btn { transition: transform 0.18s ease, background-color 0.15s ease; }
+    .dock-btn:hover { transform: scale(1.35); }
     /* Guarda: movimento reduzido desliga toda transição/animação da página */
     @media (prefers-reduced-motion: reduce) {
       .thinking-dot { animation: none; }
