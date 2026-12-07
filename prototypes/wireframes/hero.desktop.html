@@ -86,17 +86,17 @@
     }
   </style>
 </head>
-<body class="bg-bg text-text-2 antialiased">
+<body class="bg-bg text-text-2 overflow-x-hidden antialiased">
 
   <!-- G2A Scroll progress (default; a escolha final acontece na validação) -->
   <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-accent"></div>
 
-  <!-- Página fixa de 1440px sobre fundo mais escuro (moldura do wireframe) -->
-  <div class="relative mx-auto min-h-screen w-[1440px] border-x border-border bg-surface">
+  <!-- Página fluida com teto de 1440px sobre fundo mais escuro (moldura do wireframe) -->
+  <div class="relative mx-auto min-h-screen max-w-[1440px] w-full border-x border-border bg-surface">
 
     <!-- G5A Header -->
     <header class="sticky top-0 z-40 border-b border-border bg-surface backdrop-blur">
-      <div class="flex h-16 items-center px-12 text-sm">
+      <div class="flex h-16 items-center px-4 md:px-12 text-sm">
         <div class="flex-1">
           <span data-i18n="header.brand" class="font-semibold text-text-1"></span>
         </div>
@@ -121,7 +121,7 @@
       <!-- H1D Dot Field — pontos animados em canvas com a tinta do tema -->
       <canvas id="dot-field" aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
 
-      <section class="relative z-10 flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-28 py-28 text-center">
+      <section class="relative z-10 flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-8 py-16 text-center md:px-28 md:py-28">
 
         <!-- H3A Badge de status -->
         <p class="inline-flex items-center gap-2.5 rounded-full border border-accent bg-surface px-4 py-1.5 text-xs text-accent">
@@ -131,12 +131,12 @@
 
         <!-- H2A Hyper Text — decodifica na carga e re-decodifica na troca PT | EN -->
         <h1 data-i18n="hero.title"
-          class="title-glow mt-8 min-h-[1.2em] max-w-5xl text-6xl font-bold tracking-tight text-text-1"></h1>
+          class="title-glow mt-8 min-h-[1.2em] max-w-5xl text-4xl font-bold tracking-tight md:text-6xl text-text-1"></h1>
 
         <p data-i18n="hero.subtitle" class="mt-6 max-w-3xl font-sans text-lg leading-relaxed text-text-2"></p>
 
         <!-- H4A Shimmer Button (primário) + secundário -->
-        <div class="mt-12 flex items-center gap-5">
+        <div class="mt-12 flex flex-wrap items-center justify-center gap-5">
           <button id="cta-primary" type="button"
             class="shimmer rounded-lg bg-accent px-9 py-4 text-base font-semibold text-bg hover:bg-[var(--accent-hover)]">
             <span data-i18n="hero.ctaPrimary"></span>

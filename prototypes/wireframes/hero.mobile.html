@@ -86,13 +86,13 @@
     }
   </style>
 </head>
-<body class="bg-bg text-text-2 antialiased">
+<body class="bg-bg text-text-2 overflow-x-hidden antialiased">
 
   <!-- G2A Scroll progress (default; a escolha final acontece na validação) -->
   <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-accent"></div>
 
-  <!-- Página fixa de 390px sobre fundo mais escuro (moldura do wireframe) -->
-  <div class="relative mx-auto min-h-screen w-[390px] border-x border-border bg-surface">
+  <!-- Página fluida com teto de 390px sobre fundo mais escuro (moldura do wireframe) -->
+  <div class="relative mx-auto min-h-screen max-w-[390px] w-full border-x border-border bg-surface">
 
     <!-- G5A Header — em 390px o relógio desce para uma linha própria -->
     <header class="sticky top-0 z-40 border-b border-border bg-surface backdrop-blur">

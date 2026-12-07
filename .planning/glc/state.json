@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T19:47:09.982Z",
+  "updated_at": "2026-12-07T21:45:37.072Z",
   "position": {
     "unit": "design-tokens-handoff",
-    "task": 3,
+    "task": 4,
     "status": "executing",
     "base": "d88884625b221245d9267007a68d5fd62474f81b"
   },
@@ -54,13 +54,14 @@
         "answer": "Sim",
         "recorded_at": "2026-12-07T15:34:15-03:00"
       },
-      "tasks_total": 3,
-      "tasks_done": 3,
+      "tasks_total": 4,
+      "tasks_done": 4,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(design-tokens-handoff): tokens.css and theme-aware scaffolding",
         "feat(design-tokens-handoff): hero hi-fi in both themes",
-        "feat(design-tokens-handoff): theme applied to remaining pages"
+        "feat(design-tokens-handoff): theme applied to remaining pages",
+        "fix(design-tokens-handoff): responsive layout without horizontal scroll"
       ]
     }
   ],
@@ -166,13 +167,19 @@
       "title": "Tema espalhado nas 17 páginas restantes — skin semântica do hero hi-fi (zero neutral- na pasta), acento Lima em badges/links/tags/chips/prompt/cursor/progresso, beam stroke e Magic Card glow consumindo var(--beam-stroke)/var(--magic-glow), índice com pele e sem o toggle",
       "commit_message": "feat(design-tokens-handoff): theme applied to remaining pages",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Layout responsivo sem scroll lateral (achado do dono) — molduras fluidas com teto max-w-[1440px]/max-w-[390px] + w-full nas 18 páginas, overflow-x-hidden no body das 19, breakpoints md: nos grids e paddings das 9 páginas desktop, grades de atividade fluidas (auto-cols-fr + aspect-square) e CTA/beam/botões com flex-wrap",
+      "commit_message": "fix(design-tokens-handoff): responsive layout without horizontal scroll",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T19:46:26.156Z",
+    "last_run": "2026-12-07T21:45:03.618Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 45
+    "pass_count": 49
   },
   "baseline_red": null,
   "velocity": {

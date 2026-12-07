@@ -65,17 +65,17 @@
     }
   </style>
 </head>
-<body class="bg-bg text-text-2 antialiased">
+<body class="bg-bg text-text-2 overflow-x-hidden antialiased">
 
   <!-- G2A Scroll progress (default; a escolha final acontece na validação) -->
   <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-accent"></div>
 
-  <!-- Página fixa de 1440px sobre fundo mais escuro (moldura do wireframe) -->
-  <div class="relative mx-auto min-h-screen w-[1440px] border-x border-border bg-surface">
+  <!-- Página fluida com teto de 1440px sobre fundo mais escuro (moldura do wireframe) -->
+  <div class="relative mx-auto min-h-screen max-w-[1440px] w-full border-x border-border bg-surface">
 
     <!-- G5A Header -->
     <header class="sticky top-0 z-40 border-b border-border bg-surface backdrop-blur">
-      <div class="flex h-16 items-center px-12 text-sm">
+      <div class="flex h-16 items-center px-4 md:px-12 text-sm">
         <div class="flex-1">
           <span data-i18n="header.brand" class="font-semibold text-text-1"></span>
         </div>
@@ -96,7 +96,7 @@
     </header>
 
     <!-- Dobra 2 · Trajetória -->
-    <main class="mx-auto w-full max-w-5xl px-12 pb-44 pt-16">
+    <main class="mx-auto w-full max-w-5xl px-6 pb-44 pt-16 md:px-12">
       <section aria-labelledby="trajetoria-title">
         <p data-i18n="trajetoria.eyebrow" class="text-xs uppercase tracking-widest text-text-3"></p>
         <h1 id="trajetoria-title" data-i18n="trajetoria.title"
@@ -105,7 +105,7 @@
 
         <!-- T2A Number Ticker — contagem sobe quando a linha entra na viewport -->
         <h2 data-i18n="trajetoria.metricsTitle" class="mt-14 text-xs uppercase tracking-widest text-text-3"></h2>
-        <div id="metricas" class="mt-4 grid grid-cols-3 gap-6 rounded-xl border border-border p-8">
+        <div id="metricas" class="mt-4 grid grid-cols-1 gap-6 rounded-xl border border-border p-4 md:grid-cols-3 md:p-8">
           <!-- itens construídos pelo script a partir de trajetoria.metrics -->
         </div>
 

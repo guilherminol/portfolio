@@ -61,17 +61,17 @@
     }
   </style>
 </head>
-<body class="bg-bg text-text-2 antialiased">
+<body class="bg-bg text-text-2 overflow-x-hidden antialiased">
 
   <!-- G2A Scroll progress (default; a escolha final acontece na validação) -->
   <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-accent"></div>
 
-  <!-- Página fixa de 1440px sobre fundo mais escuro (moldura do wireframe) -->
-  <div class="relative mx-auto min-h-screen w-[1440px] border-x border-border bg-surface">
+  <!-- Página fluida com teto de 1440px sobre fundo mais escuro (moldura do wireframe) -->
+  <div class="relative mx-auto min-h-screen max-w-[1440px] w-full border-x border-border bg-surface">
 
     <!-- G5A Header -->
     <header class="sticky top-0 z-40 border-b border-border bg-surface backdrop-blur">
-      <div class="flex h-16 items-center px-12 text-sm">
+      <div class="flex h-16 items-center px-4 md:px-12 text-sm">
         <div class="flex-1">
           <span data-i18n="header.brand" class="font-semibold text-text-1"></span>
         </div>
@@ -92,7 +92,7 @@
     </header>
 
     <!-- Dobra 5 · Mini Terminal -->
-    <main class="mx-auto w-full max-w-4xl px-12 pb-44 pt-16">
+    <main class="mx-auto w-full max-w-4xl px-6 pb-44 pt-16 md:px-12">
       <p data-i18n="terminal.eyebrow" class="text-xs uppercase tracking-widest text-text-3"></p>
       <h1 data-i18n="terminal.title" class="mt-3 text-4xl font-bold tracking-tight text-text-1"></h1>
       <p data-i18n="terminal.subtitle" class="mt-4 max-w-3xl text-base leading-relaxed font-sans text-text-2"></p>

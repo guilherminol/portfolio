@@ -280,7 +280,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi, spread: runSpread };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi, spread: runSpread, responsive: runResponsive };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -2182,6 +2182,153 @@ function runSpread() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 4 (unidade design-tokens-handoff) — layout responsivo sem scroll
+// lateral (achado do dono na validação: scroll horizontal no PC e no mobile).
+// A causa raiz é a moldura de largura fixa — w-[1440px] (12 páginas desktop) e
+// w-[390px] (6 páginas mobile) — em 18 das 19 páginas: qualquer viewport mais
+// estreita que a moldura transborda para os lados. Asserções, ADITIVAS — os
+// modos e nomes anteriores não mudam:
+//   (1) ZERO utilities de largura fixa w-[1440px] / w-[390px] nas 19 páginas —
+//       as molduras viram max-w-[1440px] w-full (desktop) e
+//       max-w-[390px] w-full mx-auto (mobile), fluidas até o teto aprovado
+//   (2) o <body> de toda página carrega overflow-x-hidden — transbordo
+//       eventual nunca vira scroll lateral
+//   (3) cada página desktop traz classes de breakpoint (md:/lg:) nos layouts
+//       internos — grids que colapsam e paddings que refluem em telas menores
+//   (4) toda página declara a meta viewport (o dono abre por navegador real,
+//       PC e mobile)
+// ---------------------------------------------------------------------------
+
+const DESKTOP_PAGES = TOKENS_PAGES.filter((name) => name.endsWith(".desktop.html"));
+
+const NAMES_RESPONSIVE = {
+  frames:
+    "responsive: zero fixed-width frame utilities (w-[1440px] or w-[390px]) remain in the 19 pages — frames are max-w-[1440px] w-full and max-w-[390px] w-full mx-auto",
+  bodyClamp:
+    "responsive: every page body carries overflow-x-hidden so stray overflow never becomes lateral scroll",
+  breakpoints:
+    "responsive: every desktop page carries md:/lg: breakpoint classes in its internal layouts so content reflows at narrower widths",
+  viewport:
+    "responsive: every page declares the viewport meta tag",
+};
+
+function runResponsive() {
+  // (1) zero largura fixa de moldura; as molduras viram max-w fluido
+  {
+    const problems = [];
+    for (const pageName of TOKENS_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      // O lookbehind exclui max-w-[...] e min-w-[...]: o que se proíbe é a
+      // LARGURA fixa (w-[...px] solto), não o teto máximo aprovado.
+      const hits = html.match(/(?<![\w-])w-\[\d{3,4}px\]/g) ?? [];
+      if (hits.length > 0) {
+        problems.push(
+          `${pageName} ainda tem ${hits.length} utility de largura fixa (${[...new Set(hits)].join(", ")}) — qualquer viewport mais estreita transborda`,
+        );
+      }
+      const isDesktop = pageName.endsWith(".desktop.html");
+      if (pageName === "index.html") continue; // o catálogo não tem moldura
+      const frame = html.match(/<div class="relative mx-auto min-h-screen[^"]*"/);
+      if (!frame) {
+        problems.push(`${pageName}: sem a moldura <div class="relative mx-auto min-h-screen ...">`);
+      } else {
+        const expected = isDesktop ? "max-w-[1440px]" : "max-w-[390px]";
+        if (!frame[0].includes(expected)) {
+          problems.push(`${pageName}: a moldura não carrega ${expected} — precisa de teto fluido, não largura fixa`);
+        }
+        if (!/\bw-full\b/.test(frame[0])) {
+          problems.push(`${pageName}: a moldura não carrega w-full — ela precisa crescer fluida até o teto`);
+        }
+        if (isDesktop && !frame[0].includes("mx-auto")) {
+          problems.push(`${pageName}: a moldura desktop não está centrada (sem mx-auto)`);
+        }
+      }
+    }
+    check(
+      NAMES_RESPONSIVE.frames,
+      problems.length === 0,
+      problems.join("; ") ||
+        "nenhuma utility w-[1440px]/w-[390px] sobra — as 18 molduras são max-w-[1440px] w-full (desktop) e max-w-[390px] w-full mx-auto (mobile)",
+    );
+  }
+
+  // (2) overflow-x-hidden no body de toda página
+  {
+    const problems = [];
+    for (const pageName of TOKENS_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      const body = html.match(/<body[^>]*>/);
+      if (!body || !/\boverflow-x-hidden\b/.test(body[0])) {
+        problems.push(`${pageName}: o <body> não carrega overflow-x-hidden`);
+      }
+    }
+    check(
+      NAMES_RESPONSIVE.bodyClamp,
+      problems.length === 0,
+      problems.join("; ") ||
+        "os <body> das 19 páginas carregam overflow-x-hidden — transbordo eventual nunca vira scroll lateral",
+    );
+  }
+
+  // (3) breakpoints md:/lg: nos layouts internos das 12 páginas desktop
+  {
+    const problems = [];
+    for (const pageName of DESKTOP_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      const breakpoints = html.match(/\b(?:md|lg):[a-z][\w.-]*/g) ?? [];
+      if (breakpoints.length < 2) {
+        problems.push(
+          `${pageName} tem só ${breakpoints.length} classe(s) de breakpoint (md:/lg:) — o layout interno não reflui em larguras menores`,
+        );
+      }
+    }
+    check(
+      NAMES_RESPONSIVE.breakpoints,
+      problems.length === 0,
+      problems.join("; ") ||
+        `as ${DESKTOP_PAGES.length} páginas desktop trazem classes md:/lg: nos layouts internos (grids que colapsam, paddings que refluem)`,
+    );
+  }
+
+  // (4) meta viewport em toda página
+  {
+    const problems = [];
+    for (const pageName of TOKENS_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      if (!/<meta\s+name=["']viewport["']/i.test(html)) {
+        problems.push(`${pageName}: sem <meta name="viewport">`);
+      }
+    }
+    check(
+      NAMES_RESPONSIVE.viewport,
+      problems.length === 0,
+      problems.join("; ") ||
+        "as 19 páginas declaram a meta viewport",
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -2189,19 +2336,19 @@ const argv = process.argv.slice(2);
 let selected = null;
 if (argv.length === 0) {
   selected = Object.keys(MODES); // sem argumento: todas as suítes implementadas
-} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi" || argv[0] === "--spread")) {
+} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi" || argv[0] === "--spread" || argv[0] === "--responsive")) {
   const id = argv[0].slice(2);
   if (!Object.prototype.hasOwnProperty.call(MODES, id)) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive]");
   process.exitCode = 2;
 }
 
