@@ -2,9 +2,9 @@
   "contract": "1.0.0",
   "updated_at": "2026-12-07T17:25:35.871Z",
   "position": {
-    "unit": "figma-wireframes",
-    "task": 14,
-    "status": "reviewing",
+    "unit": null,
+    "task": 0,
+    "status": "idle",
     "base": "6465bda7e0717b99baeabbc1c88e099d717e51a0"
   },
   "units": [
@@ -12,12 +12,16 @@
       "slug": "figma-wireframes",
       "title": "Wireframes e protótipo hi-fi HTML — 7 dobras em Desktop 1440px e Mobile",
       "lane": "full",
-      "status": "reviewing",
+      "status": "done",
       "spec": "docs/designs/figma-wireframes.md",
       "plan": ".planning/glc/units/figma-wireframes/plan.md",
       "plan_approval": {
         "answer": "Sim",
         "recorded_at": "2026-12-06T11:35:30-03:00"
+      },
+      "close_gate": {
+        "verdict": "GREEN",
+        "recorded_at": "2026-12-07T17:26:34.209Z"
       },
       "tasks_total": 14,
       "tasks_done": 14,
@@ -127,14 +131,14 @@
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T17:24:23.435Z",
+    "last_run": "2026-12-07T17:26:34.209Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
     "pass_count": 34
   },
   "baseline_red": null,
   "velocity": {
-    "units_done": 0,
-    "avg_tasks_per_unit": 0
+    "units_done": 1,
+    "avg_tasks_per_unit": 14
   }
 }
