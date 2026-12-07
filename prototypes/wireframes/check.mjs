@@ -25,6 +25,7 @@
 //   node prototypes/wireframes/check.mjs --spread → asserções do tema espalhado nas 17 páginas restantes (unidade design-tokens-handoff, tarefa 3)
 //   node prototypes/wireframes/check.mjs --modal-toggle → asserções do toggle de tema dentro dos diálogos dos modais (unidade design-tokens-handoff, tarefa 5)
 //   node prototypes/wireframes/check.mjs --aa-contrast → asserções do contraste AA do --text-3 nos dois temas (unidade design-tokens-handoff, tarefa 6)
+//   node prototypes/wireframes/check.mjs --progress-token → asserções da barra de progresso de scroll consumindo var(--progress) (unidade design-tokens-handoff, tarefa 7)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -282,7 +283,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi, spread: runSpread, responsive: runResponsive, "modal-toggle": runModalToggle, "aa-contrast": runAaContrast };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi, spread: runSpread, responsive: runResponsive, "modal-toggle": runModalToggle, "aa-contrast": runAaContrast, "progress-token": runProgressToken };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -2620,6 +2621,95 @@ function runAaContrast() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 7 (unidade design-tokens-handoff, achado F3 da review) — a barra de
+// progresso de scroll consome var(--progress). A causa raiz: a barra usava
+// bg-accent — accent e progress coincidem hoje por acidente; se o acento
+// mudar, a barra mudaria junto sem ninguém pedir. O contrato do handoff tem
+// o token --progress com zero consumidores. Asserções, ADITIVAS — os modos e
+// nomes anteriores não mudam:
+//   (1) em toda página com #scroll-progress, o elemento consome var(--progress)
+//       (classe bg-[var(--progress)] ou style inline) e NENHUMA página usa
+//       bg-accent na barra
+//   (2) tokens.css, no bloco de comentários do --space-*, declara que a escala
+//       de espaçamento é contrato de produção (Fase 2) não consumida pelas
+//       utilities dos protótipos
+// ---------------------------------------------------------------------------
+
+const NAMES_PROGRESS_TOKEN = {
+  consumes:
+    "progress-token: every page's #scroll-progress element consumes var(--progress) (class bg-[var(--progress)] or inline style) and no scroll-progress element uses bg-accent",
+  contract:
+    "progress-token: tokens.css --space-* comment block states the spacing scale is a production contract (Fase 2) the prototype utilities do not consume",
+};
+
+function runProgressToken() {
+  // (1) a barra consome var(--progress) — e bg-accent saiu da barra
+  {
+    const problems = [];
+    let bars = 0;
+    for (const pageName of TOKENS_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      const tags = html.match(/<div\s+id="scroll-progress"[^>]*>/g) ?? [];
+      for (const tag of tags) {
+        bars += 1;
+        if (!tag.includes("var(--progress)")) {
+          problems.push(
+            `${pageName}: #scroll-progress não consome var(--progress) — a barra pinta fora do contrato do handoff`,
+          );
+        }
+        if (/\bbg-accent\b/.test(tag)) {
+          problems.push(
+            `${pageName}: #scroll-progress usa bg-accent — accent e progress coincidem por acidente; a barra deve seguir o token --progress`,
+          );
+        }
+      }
+    }
+    if (bars === 0) {
+      problems.push("nenhuma página declara #scroll-progress — a barra global sumiu");
+    }
+    check(
+      NAMES_PROGRESS_TOKEN.consumes,
+      problems.length === 0,
+      problems.join("; ") ||
+        `as ${bars} barras de progresso consomem var(--progress) e nenhuma usa bg-accent`,
+    );
+  }
+
+  // (2) o comentário do --space-* declara o contrato de produção
+  {
+    const tokensPath = join(HERE, "tokens.css");
+    const problems = [];
+    if (!existsSync(tokensPath)) {
+      problems.push("prototypes/wireframes/tokens.css não existe");
+    } else {
+      const css = readFileSync(tokensPath, "utf8");
+      const note =
+        "escala de espaçamento: contrato de produção (Fase 2) — os protótipos não a consomem via utilities";
+      const noteIdx = css.indexOf(note);
+      const spaceIdx = css.indexOf("--space-1:");
+      if (spaceIdx < 0) {
+        problems.push("tokens.css não define --space-1 — a escala de espaçamento sumiu");
+      } else if (noteIdx < 0 || noteIdx > spaceIdx || spaceIdx - noteIdx > 800) {
+        problems.push(
+          'tokens.css: o bloco de comentários do --space-* não declara "escala de espaçamento: contrato de produção (Fase 2) — os protótipos não a consomem via utilities"',
+        );
+      }
+    }
+    check(
+      NAMES_PROGRESS_TOKEN.contract,
+      problems.length === 0,
+      problems.join("; ") ||
+        "o comentário do --space-* declara a escala como contrato de produção (Fase 2) não consumida pelas utilities dos protótipos",
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -2627,19 +2717,19 @@ const argv = process.argv.slice(2);
 let selected = null;
 if (argv.length === 0) {
   selected = Object.keys(MODES); // sem argumento: todas as suítes implementadas
-} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi" || argv[0] === "--spread" || argv[0] === "--responsive" || argv[0] === "--modal-toggle" || argv[0] === "--aa-contrast")) {
+} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi" || argv[0] === "--spread" || argv[0] === "--responsive" || argv[0] === "--modal-toggle" || argv[0] === "--aa-contrast" || argv[0] === "--progress-token")) {
   const id = argv[0].slice(2);
   if (!Object.prototype.hasOwnProperty.call(MODES, id)) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle|--aa-contrast]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle|--aa-contrast|--progress-token]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle|--aa-contrast]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle|--aa-contrast|--progress-token]");
   process.exitCode = 2;
 }
 

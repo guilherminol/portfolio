@@ -44,6 +44,7 @@
   /* Família sans — corpo corrido (Inter + fallbacks nativos) */
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   /* Escala de espaçamento — 8 passos: 4/8/12/16/24/32/48/64px */
+  /* escala de espaçamento: contrato de produção (Fase 2) — os protótipos não a consomem via utilities */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T22:32:57.439Z",
+  "updated_at": "2026-12-07T22:39:36.461Z",
   "position": {
     "unit": "design-tokens-handoff",
-    "task": 6,
+    "task": 7,
     "status": "reviewing",
     "base": "d88884625b221245d9267007a68d5fd62474f81b"
   },
@@ -54,8 +54,8 @@
         "answer": "Sim",
         "recorded_at": "2026-12-07T15:34:15-03:00"
       },
-      "tasks_total": 6,
-      "tasks_done": 6,
+      "tasks_total": 7,
+      "tasks_done": 7,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(design-tokens-handoff): tokens.css and theme-aware scaffolding",
@@ -63,7 +63,8 @@
         "feat(design-tokens-handoff): theme applied to remaining pages",
         "fix(design-tokens-handoff): responsive layout without horizontal scroll",
         "fix(design-tokens-handoff): theme toggle inside modal dialogs",
-        "fix(design-tokens-handoff): dark text-3 token passes AA contrast"
+        "fix(design-tokens-handoff): dark text-3 token passes AA contrast",
+        "fix(design-tokens-handoff): scroll progress consumes progress token"
       ]
     }
   ],
@@ -187,13 +188,19 @@
       "title": "Contraste AA do --text-3 do dark (achado F2 da review) — #71717A dava ~4,1:1 sobre #0A0A0B; #8b8b93 dá ~5,85:1 e segue mais escuro que o --text-2; modo --aa-contrast novo no check guarda os dois temas e a hierarquia",
       "commit_message": "fix(design-tokens-handoff): dark text-3 token passes AA contrast",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Progresso de scroll no token (achado F3 da review) — a barra das 18 páginas deixa bg-accent e consome var(--progress); o comentário do --space-* declara a escala como contrato de produção da Fase 2",
+      "commit_message": "fix(design-tokens-handoff): scroll progress consumes progress token",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T22:32:15.976Z",
+    "last_run": "2026-12-07T22:39:03.803Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 54
+    "pass_count": 56
   },
   "baseline_red": null,
   "velocity": {
