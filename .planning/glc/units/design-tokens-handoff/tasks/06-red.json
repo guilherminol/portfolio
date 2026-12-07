@@ -1,0 +1,11 @@
+{
+  "task": 6,
+  "unit": "design-tokens-handoff",
+  "command": "node prototypes/wireframes/check.mjs --aa-contrast",
+  "exit_code": 1,
+  "failing": [
+    "aa-contrast: tokens.css defines --text-3 for the dark theme (:root) at #8b8b93 or lighter AND that value computes >= 4.5:1 contrast over the dark background #0A0A0B"
+  ],
+  "output_tail": "TAP version 13\n1..3\nnot ok 1 - aa-contrast: tokens.css defines --text-3 for the dark theme (:root) at #8b8b93 or lighter AND that value computes >= 4.5:1 contrast over the dark background #0A0A0B\n  # tokens.css: o --text-3 do dark é #71717A (luminância 0.1673 < 0.2606 de #8b8b93) — escuro demais para texto pequeno sobre fundo dark; tokens.css: o --text-3 do dark (#71717A) sobre --bg (#0A0A0B) dá 4.09:1 — abaixo do mínimo AA de 4.5:1 para texto pequeno\nok 2 - aa-contrast: the light-theme --text-3 (#71717A) computes >= 4.5:1 contrast over the light background #fafafa\nok 3 - aa-contrast: the dark visual hierarchy holds — dark --text-3 luminance stays BELOW --text-2 (#A1A1AA) luminance\n# tests 3\n# pass 2\n# fail 1",
+  "recorded_at": "2026-12-07T22:31:45.288Z"
+}

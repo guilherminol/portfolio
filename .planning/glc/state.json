@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T22:25:40.683Z",
+  "updated_at": "2026-12-07T22:32:57.439Z",
   "position": {
     "unit": "design-tokens-handoff",
-    "task": 5,
+    "task": 6,
     "status": "reviewing",
     "base": "d88884625b221245d9267007a68d5fd62474f81b"
   },
@@ -54,15 +54,16 @@
         "answer": "Sim",
         "recorded_at": "2026-12-07T15:34:15-03:00"
       },
-      "tasks_total": 5,
-      "tasks_done": 5,
+      "tasks_total": 6,
+      "tasks_done": 6,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(design-tokens-handoff): tokens.css and theme-aware scaffolding",
         "feat(design-tokens-handoff): hero hi-fi in both themes",
         "feat(design-tokens-handoff): theme applied to remaining pages",
         "fix(design-tokens-handoff): responsive layout without horizontal scroll",
-        "fix(design-tokens-handoff): theme toggle inside modal dialogs"
+        "fix(design-tokens-handoff): theme toggle inside modal dialogs",
+        "fix(design-tokens-handoff): dark text-3 token passes AA contrast"
       ]
     }
   ],
@@ -180,13 +181,19 @@
       "title": "Toggle de tema acessível dentro dos diálogos dos modais (achado F1 da review) — o overlay z-[70] cobria o header; cada diálogo ganha um botão data-theme-toggle próprio e o handler liga os toggles por querySelectorAll nas 4 páginas de modal",
       "commit_message": "fix(design-tokens-handoff): theme toggle inside modal dialogs",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Contraste AA do --text-3 do dark (achado F2 da review) — #71717A dava ~4,1:1 sobre #0A0A0B; #8b8b93 dá ~5,85:1 e segue mais escuro que o --text-2; modo --aa-contrast novo no check guarda os dois temas e a hierarquia",
+      "commit_message": "fix(design-tokens-handoff): dark text-3 token passes AA contrast",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T22:24:51.967Z",
+    "last_run": "2026-12-07T22:32:15.976Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 51
+    "pass_count": 54
   },
   "baseline_red": null,
   "velocity": {

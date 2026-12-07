@@ -24,6 +24,7 @@
 //   node prototypes/wireframes/check.mjs --hero-hifi → asserções do hero hi-fi nos dois temas (unidade design-tokens-handoff, tarefa 2)
 //   node prototypes/wireframes/check.mjs --spread → asserções do tema espalhado nas 17 páginas restantes (unidade design-tokens-handoff, tarefa 3)
 //   node prototypes/wireframes/check.mjs --modal-toggle → asserções do toggle de tema dentro dos diálogos dos modais (unidade design-tokens-handoff, tarefa 5)
+//   node prototypes/wireframes/check.mjs --aa-contrast → asserções do contraste AA do --text-3 nos dois temas (unidade design-tokens-handoff, tarefa 6)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -281,7 +282,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi, spread: runSpread, responsive: runResponsive, "modal-toggle": runModalToggle };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi, spread: runSpread, responsive: runResponsive, "modal-toggle": runModalToggle, "aa-contrast": runAaContrast };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -2434,6 +2435,191 @@ function runModalToggle() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 6 (unidade design-tokens-handoff) — conserto F2 da review: o token
+// --text-3 do tema dark (#71717A) dá ~4.06:1 sobre --bg #0A0A0B — abaixo do
+// mínimo AA de 4.5:1 da WCAG para texto pequeno (é a cor dos eyebrows em
+// text-xs, timestamps e legendas de toda página). tokens.css é o contrato de
+// design que a Fase 2 herda, então o valor precisa passar em AA. O valor
+// LIGHT (#71717A sobre #fafafa, ~4.67:1) já passa e continua. Asserções,
+// ADITIVAS — os modos e nomes anteriores não mudam:
+//   (1) o tokens.css define --text-3 no tema dark (:root) com valor
+//       #8b8b93 ou mais claro (luminância >= a de #8b8b93) E o contraste
+//       calculado desse valor sobre #0A0A0B é >= 4.5:1
+//   (2) o --text-3 do tema light (#71717A) sobre #fafafa também calcula
+//       >= 4.5:1 (guarda de regressão)
+//   (3) a hierarquia visual se mantém: o --text-3 do dark continua MAIS
+//       ESCURO que o --text-2 (#A1A1AA) em luminância
+// ---------------------------------------------------------------------------
+
+// Cor sRGB a partir de um hex #rgb ou #rrggbb (canais na faixa 0..1).
+function hexToRgb(hex) {
+  const m = /^#([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(String(hex).trim());
+  if (!m) return null;
+  const s = m[1];
+  const full = s.length === 3 ? [...s].map((c) => c + c).join("") : s;
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
+}
+
+// Luminância relativa WCAG 2.x de canais sRGB 0..1.
+function luminanceOf(rgb) {
+  const lin = rgb.map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+}
+
+// Razão de contraste WCAG 2.x de um par de hexes (null se algum for inválido).
+function contrastRatio(hexA, hexB) {
+  const rgbA = hexToRgb(hexA);
+  const rgbB = hexToRgb(hexB);
+  if (!rgbA || !rgbB) return null;
+  const la = luminanceOf(rgbA);
+  const lb = luminanceOf(rgbB);
+  const [light, dark] = la >= lb ? [la, lb] : [lb, la];
+  return (light + 0.05) / (dark + 0.05);
+}
+
+// Valor de uma variável CSS num corpo de bloco (--x: valor;).
+function varOf(blockBody, name) {
+  const m = blockBody.match(new RegExp(`${name.replaceAll("-", "\\-")}\\s*:\\s*([^;\\s]+)`));
+  return m ? m[1] : null;
+}
+
+const NAMES_AA_CONTRAST = {
+  darkAA:
+    "aa-contrast: tokens.css defines --text-3 for the dark theme (:root) at #8b8b93 or lighter AND that value computes >= 4.5:1 contrast over the dark background #0A0A0B",
+  lightAA:
+    "aa-contrast: the light-theme --text-3 (#71717A) computes >= 4.5:1 contrast over the light background #fafafa",
+  hierarchy:
+    "aa-contrast: the dark visual hierarchy holds — dark --text-3 luminance stays BELOW --text-2 (#A1A1AA) luminance",
+};
+
+function runAaContrast() {
+  const tokensPath = join(HERE, "tokens.css");
+  const css = existsSync(tokensPath) ? readFileSync(tokensPath, "utf8") : "";
+  const blocks = cssBlocks(css);
+  const dark = blocks.find((b) => b.selector === ":root");
+  const light = blocks.find((b) => b.selector === '[data-theme="light"]');
+
+  // (1) --text-3 do dark: #8b8b93 ou mais claro e contraste >= 4.5:1 sobre o bg dark
+  {
+    const problems = [];
+    if (!existsSync(tokensPath)) {
+      problems.push("prototypes/wireframes/tokens.css não existe");
+    } else if (!dark) {
+      problems.push('tokens.css não tem o bloco :root — o tema dark (padrão) não está definido');
+    } else {
+      const text3 = varOf(dark.body, "--text-3");
+      const bg = varOf(dark.body, "--bg") ?? "#0A0A0B";
+      if (!text3) {
+        problems.push("tokens.css: o tema dark não define --text-3");
+      } else {
+        const rgb3 = hexToRgb(text3);
+        const floorRgb = hexToRgb("#8b8b93");
+        if (!rgb3 || !floorRgb) {
+          problems.push(`tokens.css: o --text-3 do dark é "${text3}" — não é um hex válido`);
+        } else {
+          const lum = luminanceOf(rgb3);
+          const floor = luminanceOf(floorRgb);
+          if (lum < floor) {
+            problems.push(
+              `tokens.css: o --text-3 do dark é ${text3} (luminância ${lum.toFixed(4)} < ${floor.toFixed(4)} de #8b8b93) — escuro demais para texto pequeno sobre fundo dark`,
+            );
+          }
+          const ratio = contrastRatio(text3, bg);
+          if (ratio === null) {
+            problems.push(
+              `tokens.css: contraste de --text-3 (${text3}) sobre --bg (${bg}) não calculável`,
+            );
+          } else if (ratio < 4.5) {
+            problems.push(
+              `tokens.css: o --text-3 do dark (${text3}) sobre --bg (${bg}) dá ${ratio.toFixed(2)}:1 — abaixo do mínimo AA de 4.5:1 para texto pequeno`,
+            );
+          }
+        }
+      }
+    }
+    check(
+      NAMES_AA_CONTRAST.darkAA,
+      problems.length === 0,
+      problems.join("; ") ||
+        "o --text-3 do dark é #8b8b93 ou mais claro e calcula >= 4.5:1 sobre o fundo dark",
+    );
+  }
+
+  // (2) guarda de regressão: o --text-3 do light segue >= 4.5:1 sobre o bg light
+  {
+    const problems = [];
+    if (!existsSync(tokensPath)) {
+      problems.push("prototypes/wireframes/tokens.css não existe");
+    } else if (!light) {
+      problems.push('tokens.css não tem o bloco [data-theme="light"] — o tema light não está definido');
+    } else {
+      const text3 = varOf(light.body, "--text-3");
+      const bg = varOf(light.body, "--bg") ?? "#fafafa";
+      if (!text3) {
+        problems.push("tokens.css: o tema light não define --text-3");
+      } else {
+        const ratio = contrastRatio(text3, bg);
+        if (ratio === null) {
+          problems.push(
+            `tokens.css: contraste do --text-3 light (${text3}) sobre --bg (${bg}) não calculável`,
+          );
+        } else if (ratio < 4.5) {
+          problems.push(
+            `tokens.css: o --text-3 do light (${text3}) sobre --bg (${bg}) dá ${ratio.toFixed(2)}:1 — abaixo do mínimo AA de 4.5:1 (regressão)`,
+          );
+        }
+      }
+    }
+    check(
+      NAMES_AA_CONTRAST.lightAA,
+      problems.length === 0,
+      problems.join("; ") ||
+        "o --text-3 do light calcula >= 4.5:1 sobre o fundo light",
+    );
+  }
+
+  // (3) hierarquia visual: o --text-3 do dark segue mais escuro que o --text-2
+  {
+    const problems = [];
+    if (!existsSync(tokensPath)) {
+      problems.push("prototypes/wireframes/tokens.css não existe");
+    } else if (!dark) {
+      problems.push('tokens.css não tem o bloco :root — o tema dark (padrão) não está definido');
+    } else {
+      const text2 = varOf(dark.body, "--text-2");
+      const text3 = varOf(dark.body, "--text-3");
+      if (!text2 || !text3) {
+        problems.push(
+          "tokens.css: o tema dark não define --text-2 ou --text-3 — a hierarquia não é verificável",
+        );
+      } else {
+        const rgb2 = hexToRgb(text2);
+        const rgb3 = hexToRgb(text3);
+        if (!rgb2 || !rgb3) {
+          problems.push(
+            `tokens.css: luminância de --text-2 (${text2}) ou --text-3 (${text3}) não calculável`,
+          );
+        } else {
+          const l2 = luminanceOf(rgb2);
+          const l3 = luminanceOf(rgb3);
+          if (l3 >= l2) {
+            problems.push(
+              `tokens.css: o --text-3 do dark (${text3}, luminância ${l3.toFixed(4)}) não é mais escuro que o --text-2 (${text2}, luminância ${l2.toFixed(4)}) — a hierarquia de 3 níveis se quebra`,
+            );
+          }
+        }
+      }
+    }
+    check(
+      NAMES_AA_CONTRAST.hierarchy,
+      problems.length === 0,
+      problems.join("; ") ||
+        "o --text-3 do dark segue mais escuro que o --text-2 em luminância",
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -2441,19 +2627,19 @@ const argv = process.argv.slice(2);
 let selected = null;
 if (argv.length === 0) {
   selected = Object.keys(MODES); // sem argumento: todas as suítes implementadas
-} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi" || argv[0] === "--spread" || argv[0] === "--responsive" || argv[0] === "--modal-toggle")) {
+} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi" || argv[0] === "--spread" || argv[0] === "--responsive" || argv[0] === "--modal-toggle" || argv[0] === "--aa-contrast")) {
   const id = argv[0].slice(2);
   if (!Object.prototype.hasOwnProperty.call(MODES, id)) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle|--aa-contrast]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle|--aa-contrast]");
   process.exitCode = 2;
 }
 
