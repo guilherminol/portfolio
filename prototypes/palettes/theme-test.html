@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste de paletas — acento neon do design system</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { background: #0A0A0B; color: #E4E4E7; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .panel { background: #121215; border: 1px solid #27272A; border-radius: 12px; overflow: hidden; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; border: 1px solid; border-radius: 999px; padding: 4px 14px; font-size: 12px; }
+  .badge .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--acc); box-shadow: 0 0 8px var(--acc); }
+  .badge span { color: var(--acc); }
+  h2.demo { font-size: 30px; font-weight: 700; color: #F4F4F5; margin: 14px 0 6px; }
+  h2.demo em { font-style: normal; color: var(--acc); text-shadow: 0 0 18px color-mix(in srgb, var(--acc) 55%, transparent); }
+  .sub { color: #A1A1AA; font-size: 13px; margin-bottom: 16px; }
+  .btn { position: relative; overflow: hidden; display: inline-block; border-radius: 8px; padding: 10px 22px; font-size: 13px; font-weight: 600; color: #09090B; background: var(--acc); }
+  .btn::after { content: ""; position: absolute; inset: 0; transform: translateX(-160%); background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.75) 50%, transparent 60%); animation: sweep 2.6s ease-in-out infinite; }
+  .btn.ghost { background: transparent; color: var(--acc); border: 1px solid var(--acc); }
+  .btn.ghost::after { display: none; }
+  @keyframes sweep { 0% { transform: translateX(-160%);} 55%,100% { transform: translateX(260%);} }
+  .term { background: #0C0C0E; border: 1px solid #27272A; border-radius: 8px; padding: 12px 14px; font-size: 12px; margin-top: 14px; }
+  .term .p { color: var(--acc); }
+  .term .o { color: #A1A1AA; }
+  .card { background: #121215; border: 1px solid #27272A; border-radius: 10px; padding: 14px; margin-top: 14px; transition: border-color .25s, box-shadow .25s; }
+  .card:hover { border-color: var(--acc); box-shadow: 0 0 22px color-mix(in srgb, var(--acc) 22%, transparent); }
+  .card b { color: #E4E4E7; font-size: 13px; }
+  .card small { color: #71717A; }
+  a.link { color: var(--acc); font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
+  .dots { height: 56px; margin-top: 14px; border-radius: 8px; background-image: radial-gradient(var(--acc) 1.2px, transparent 1.3px); background-size: 18px 18px; opacity: .5; }
+  .tag { font-size: 11px; padding: 3px 10px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--acc) 45%, #27272A); color: var(--acc); margin-right: 6px; }
+  header { max-width: 1200px; margin: 0 auto 26px; }
+  header p { color: #A1A1AA; font-size: 13px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 class="text-xl font-bold">Teste de paletas — escolha o acento neon</h1>
+  <p>Base fixa: fundo <code>#0A0A0B</code> · cards <code>#121215</code> · bordas <code>#27272A</code>. O que muda é só o acento. Cada coluna tem os mesmos componentes: badge, título, botões shimmer, terminal, card com hover, links, tags e dots. Passe o mouse nos cards.</p>
+</header>
+
+<main class="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 pb-14">
+
+  <section class="panel p-6" style="--acc:#34d399">
+    <p class="text-xs mb-4" style="color:#34d399">OPÇÃO A · Esmeralda (terminal/dev)</p>
+    <p class="badge"><span class="dot"></span><span>Disponível para novos projetos</span></p>
+    <h2 class="demo">Construo <em>sistemas de IA</em> em produção</h2>
+    <p class="sub">Agentes, servidores MCP e full stack — do prompt ao deploy.</p>
+    <p><span class="btn">Baixar CV</span> <span class="btn ghost">Explorar Projetos</span></p>
+    <div class="term"><span class="p">$</span> cat stack.json<br><span class="o">{ "lang": ["python", "typescript"], "ai": ["langgraph", "mcp"] }</span></div>
+    <div class="card"><b>SafeEntry AI</b> <small>— background-check com IA para condomínios</small></div>
+    <p style="margin-top:12px"><a class="link" href="#">guilhermino.dev/llms.txt</a></p>
+    <p style="margin-top:10px"><span class="tag">python</span><span class="tag">fastapi</span><span class="tag">mcp</span></p>
+    <div class="dots"></div>
+  </section>
+
+  <section class="panel p-6" style="--acc:#22d3ee">
+    <p class="text-xs mb-4" style="color:#22d3ee">OPÇÃO B · Ciano elétrico (IA/futuro)</p>
+    <p class="badge"><span class="dot"></span><span>Disponível para novos projetos</span></p>
+    <h2 class="demo">Construo <em>sistemas de IA</em> em produção</h2>
+    <p class="sub">Agentes, servidores MCP e full stack — do prompt ao deploy.</p>
+    <p><span class="btn">Baixar CV</span> <span class="btn ghost">Explorar Projetos</span></p>
+    <div class="term"><span class="p">$</span> cat stack.json<br><span class="o">{ "lang": ["python", "typescript"], "ai": ["langgraph", "mcp"] }</span></div>
+    <div class="card"><b>SafeEntry AI</b> <small>— background-check com IA para condomínios</small></div>
+    <p style="margin-top:12px"><a class="link" href="#">guilhermino.dev/llms.txt</a></p>
+    <p style="margin-top:10px"><span class="tag">python</span><span class="tag">fastapi</span><span class="tag">mcp</span></p>
+    <div class="dots"></div>
+  </section>
+
+  <section class="panel p-6" style="--acc:#a78bfa">
+    <p class="text-xs mb-4" style="color:#a78bfa">OPÇÃO C · Violeta (estética 21st/Aceternity)</p>
+    <p class="badge"><span class="dot"></span><span>Disponível para novos projetos</span></p>
+    <h2 class="demo">Construo <em>sistemas de IA</em> em produção</h2>
+    <p class="sub">Agentes, servidores MCP e full stack — do prompt ao deploy.</p>
+    <p><span class="btn">Baixar CV</span> <span class="btn ghost">Explorar Projetos</span></p>
+    <div class="term"><span class="p">$</span> cat stack.json<br><span class="o">{ "lang": ["python", "typescript"], "ai": ["langgraph", "mcp"] }</span></div>
+    <div class="card"><b>SafeEntry AI</b> <small>— background-check com IA para condomínios</small></div>
+    <p style="margin-top:12px"><a class="link" href="#">guilhermino.dev/llms.txt</a></p>
+    <p style="margin-top:10px"><span class="tag">python</span><span class="tag">fastapi</span><span class="tag">mcp</span></p>
+    <div class="dots"></div>
+  </section>
+
+  <section class="panel p-6" style="--acc:#f59e0b">
+    <p class="text-xs mb-4" style="color:#f59e0b">OPÇÃO D · Âmbar retrô (CRT)</p>
+    <p class="badge"><span class="dot"></span><span>Disponível para novos projetos</span></p>
+    <h2 class="demo">Construo <em>sistemas de IA</em> em produção</h2>
+    <p class="sub">Agentes, servidores MCP e full stack — do prompt ao deploy.</p>
+    <p><span class="btn">Baixar CV</span> <span class="btn ghost">Explorar Projetos</span></p>
+    <div class="term"><span class="p">$</span> cat stack.json<br><span class="o">{ "lang": ["python", "typescript"], "ai": ["langgraph", "mcp"] }</span></div>
+    <div class="card"><b>SafeEntry AI</b> <small>— background-check com IA para condomínios</small></div>
+    <p style="margin-top:12px"><a class="link" href="#">guilhermino.dev/llms.txt</a></p>
+    <p style="margin-top:10px"><span class="tag">python</span><span class="tag">fastapi</span><span class="tag">mcp</span></p>
+    <div class="dots"></div>
+  </section>
+
+</main>
+</body>
+</html>

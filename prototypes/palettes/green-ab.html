@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desempate — Menta (V3) vs Lima (V5)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { background: #0A0A0B; color: #E4E4E7; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .panel { background: #121215; border: 1px solid #27272A; border-radius: 12px; overflow: hidden; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; border: 1px solid; border-radius: 999px; padding: 4px 14px; font-size: 12px; }
+  .badge .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--acc); box-shadow: 0 0 8px var(--acc); }
+  .badge span { color: var(--acc); }
+  h2.demo { font-size: 30px; font-weight: 700; color: #F4F4F5; margin: 14px 0 6px; }
+  h2.demo em { font-style: normal; color: var(--acc); text-shadow: 0 0 18px color-mix(in srgb, var(--acc) 55%, transparent); }
+  .btn { position: relative; overflow: hidden; display: inline-block; border-radius: 8px; padding: 10px 22px; font-size: 13px; font-weight: 600; color: #09090B; background: var(--acc); }
+  .btn::after { content: ""; position: absolute; inset: 0; transform: translateX(-160%); background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.75) 50%, transparent 60%); animation: sweep 2.6s ease-in-out infinite; }
+  @keyframes sweep { 0% { transform: translateX(-160%);} 55%,100% { transform: translateX(260%);} }
+  .term { background: #0C0C0E; border: 1px solid #27272A; border-radius: 8px; padding: 12px 14px; font-size: 12px; margin-top: 14px; }
+  .term .p { color: var(--acc); }
+  .term .o { color: #A1A1AA; }
+  .card { background: #121215; border: 1px solid #27272A; border-radius: 10px; padding: 14px; margin-top: 14px; transition: border-color .25s, box-shadow .25s; }
+  .card:hover { border-color: var(--acc); box-shadow: 0 0 22px color-mix(in srgb, var(--acc) 22%, transparent); }
+  .dots { height: 48px; margin-top: 14px; border-radius: 8px; background-image: radial-gradient(var(--acc) 1.2px, transparent 1.3px); background-size: 18px 18px; opacity: .5; }
+</style>
+</head>
+<body>
+<main class="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 py-10">
+
+  <section class="panel p-6" style="--acc:#6ee7b7">
+    <p class="text-xs mb-4" style="color:#6ee7b7">CANDIDATO 1 · V3 Menta (#6ee7b7) — clarinho, suave</p>
+    <p class="badge"><span class="dot"></span><span>Disponível para novos projetos</span></p>
+    <h2 class="demo">Construo <em>sistemas de IA</em> em produção</h2>
+    <div class="term"><span class="p">$</span> whoami --full<br><span class="o">gatos · churrasco · galo · corrida</span></div>
+    <div class="card"><b>SafeEntry AI</b> <small>— produção</small></div>
+    <p style="margin-top:12px"><span class="btn">Baixar CV</span></p>
+    <div class="dots"></div>
+  </section>
+
+  <section class="panel p-6" style="--acc:#a3e635">
+    <p class="text-xs mb-4" style="color:#a3e635">CANDIDATO 2 · V5 Lima (#a3e635) — amarelado elétrico</p>
+    <p class="badge"><span class="dot"></span><span>Disponível para novos projetos</span></p>
+    <h2 class="demo">Construo <em>sistemas de IA</em> em produção</h2>
+    <div class="term"><span class="p">$</span> whoami --full<br><span class="o">gatos · churrasco · galo · corrida</span></div>
+    <div class="card"><b>SafeEntry AI</b> <small>— produção</small></div>
+    <p style="margin-top:12px"><span class="btn">Baixar CV</span></p>
+    <div class="dots"></div>
+  </section>
+
+</main>
+</body>
+</html>

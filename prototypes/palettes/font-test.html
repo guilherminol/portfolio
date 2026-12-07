@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste de fontes — título mono + corpo sans</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600&family=Geist+Mono:wght@400..700&family=Geist:wght@400..600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { background: #0A0A0B; color: #E4E4E7; }
+  .panel { background: #121215; border: 1px solid #27272A; border-radius: 12px; overflow: hidden; }
+  .font-jetbrains { --mono: "JetBrains Mono", ui-monospace, monospace; --sans: "Inter", system-ui, sans-serif; }
+  .font-native { --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: system-ui, sans-serif; }
+  .font-ibm { --mono: "IBM Plex Mono", ui-monospace, monospace; --sans: "IBM Plex Sans", system-ui, sans-serif; }
+  .font-geist { --mono: "Geist Mono", ui-monospace, monospace; --sans: "Geist", system-ui, sans-serif; }
+  .panel { --acc: #a3e635; }
+  .label { font-size: 12px; color: #a3e635; padding: 14px 20px 0; }
+  .inner { padding: 14px 20px 22px; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; border: 1px solid color-mix(in srgb, var(--acc) 45%, #27272A); border-radius: 999px; padding: 4px 14px; font-size: 12px; color: var(--acc); font-family: var(--mono); }
+  .badge .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--acc); box-shadow: 0 0 8px var(--acc); }
+  h2.demo { font-family: var(--mono); font-size: 26px; font-weight: 700; color: #F4F4F5; margin: 12px 0 8px; }
+  h2.demo em { font-style: normal; color: var(--acc); text-shadow: 0 0 16px color-mix(in srgb, var(--acc) 50%, transparent); }
+  p.body { font-family: var(--sans); font-size: 14px; line-height: 1.65; color: #A1A1AA; margin-bottom: 14px; }
+  .metric { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--acc); }
+  .metric-label { font-family: var(--sans); font-size: 11px; color: #71717A; }
+  .term { background: #0C0C0E; border: 1px solid #27272A; border-radius: 8px; padding: 12px 14px; font-size: 12px; margin-top: 12px; font-family: var(--mono); }
+  .term .p { color: var(--acc); }
+  .term .o { color: #A1A1AA; }
+  .tagrow { margin-top: 12px; font-family: var(--mono); }
+  .tag { font-size: 11px; padding: 3px 10px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--acc) 45%, #27272A); color: var(--acc); margin-right: 6px; }
+</style>
+</head>
+<body>
+<header class="max-w-[1200px] mx-auto py-8">
+  <h1 class="text-xl font-bold">Teste de fontes — mesmo conteúdo, 4 tipografias</h1>
+  <p class="text-sm text-zinc-400 mt-2">Acento Lima já aplicado. Títulos/tags/métricas em <code>mono</code>; texto corrido em <code>sans</code>. Compare a leitura do parágrafo e a personalidade do título.</p>
+</header>
+
+<main class="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 pb-14">
+
+  <section class="panel font-jetbrains">
+    <p class="label">OPÇÃO 1 · JetBrains Mono + Inter</p>
+    <div class="inner">
+      <p class="badge"><span class="dot"></span>Disponível para novos projetos</p>
+      <h2 class="demo">Construo <em>sistemas de IA</em> em produção</h2>
+      <p class="body">Lidero a arquitetura de soluções de IA de ponta a ponta: plataformas conversacionais multi-agente, pipelines RAG semânticos e servidores MCP em produção. Do diagnóstico ao deploy, com observabilidade de verdade.</p>
+      <span class="metric">19</span> <span class="metric-label">tools MCP em produção</span> &nbsp; <span class="metric">250+</span> <span class="metric-label">testes automatizados</span>
+      <div class="term"><span class="p">$</span> whoami --full<br><span class="o">gatos · churrasco · galo · corrida</span></div>
+      <div class="tagrow"><span class="tag">python</span><span class="tag">fastapi</span><span class="tag">langgraph</span></div>
+    </div>
+  </section>
+
+  <section class="panel font-native">
+    <p class="label">OPÇÃO 2 · Pilha nativa do sistema</p>
+    <div class="inner">
+      <p class="badge"><span class="dot"></span>Disponível para novos projetos</p>
+      <h2 class="demo">Construo <em>sistemas de IA</em> em produção</h2>
+      <p class="body">Lidero a arquitetura de soluções de IA de ponta a ponta: plataformas conversacionais multi-agente, pipelines RAG semânticos e servidores MCP em produção. Do diagnóstico ao deploy, com observabilidade de verdade.</p>
+      <span class="metric">19</span> <span class="metric-label">tools MCP em produção</span> &nbsp; <span class="metric">250+</span> <span class="metric-label">testes automatizados</span>
+      <div class="term"><span class="p">$</span> whoami --full<br><span class="o">gatos · churrasco · galo · corrida</span></div>
+      <div class="tagrow"><span class="tag">python</span><span class="tag">fastapi</span><span class="tag">langgraph</span></div>
+    </div>
+  </section>
+
+  <section class="panel font-ibm">
+    <p class="label">OPÇÃO 3 · IBM Plex Mono + IBM Plex Sans</p>
+    <div class="inner">
+      <p class="badge"><span class="dot"></span>Disponível para novos projetos</p>
+      <h2 class="demo">Construo <em>sistemas de IA</em> em produção</h2>
+      <p class="body">Lidero a arquitetura de soluções de IA de ponta a ponta: plataformas conversacionais multi-agente, pipelines RAG semânticos e servidores MCP em produção. Do diagnóstico ao deploy, com observabilidade de verdade.</p>
+      <span class="metric">19</span> <span class="metric-label">tools MCP em produção</span> &nbsp; <span class="metric">250+</span> <span class="metric-label">testes automatizados</span>
+      <div class="term"><span class="p">$</span> whoami --full<br><span class="o">gatos · churrasco · galo · corrida</span></div>
+      <div class="tagrow"><span class="tag">python</span><span class="tag">fastapi</span><span class="tag">langgraph</span></div>
+    </div>
+  </section>
+
+  <section class="panel font-geist">
+    <p class="label">OPÇÃO 4 · Geist Mono + Geist</p>
+    <div class="inner">
+      <p class="badge"><span class="dot"></span>Disponível para novos projetos</p>
+      <h2 class="demo">Construo <em>sistemas de IA</em> em produção</h2>
+      <p class="body">Lidero a arquitetura de soluções de IA de ponta a ponta: plataformas conversacionais multi-agente, pipelines RAG semânticos e servidores MCP em produção. Do diagnóstico ao deploy, com observabilidade de verdade.</p>
+      <span class="metric">19</span> <span class="metric-label">tools MCP em produção</span> &nbsp; <span class="metric">250+</span> <span class="metric-label">testes automatizados</span>
+      <div class="term"><span class="p">$</span> whoami --full<br><span class="o">gatos · churrasco · galo · corrida</span></div>
+      <div class="tagrow"><span class="tag">python</span><span class="tag">fastapi</span><span class="tag">langgraph</span></div>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>
