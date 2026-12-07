@@ -1,0 +1,12 @@
+{
+  "task": 14,
+  "unit": "figma-wireframes",
+  "command": "node prototypes/wireframes/check.mjs --task14",
+  "exit_code": 1,
+  "failing": [
+    "task14: the index page no longer claims sem animações — the delivery carries owner-approved animations",
+    "task14: the index describes the real animation state — animações apenas onde o dono aprovou"
+  ],
+  "output_tail": "TAP version 13\n1..2\nnot ok 1 - task14: the index page no longer claims sem animações — the delivery carries owner-approved animations\n  # index.html ainda diz \"sem animações\" — a entrega tem animações aprovadas pelo dono (F8)\nnot ok 2 - task14: the index describes the real animation state — animações apenas onde o dono aprovou\n  # index.html não descreve o estado real — esperado \"animações apenas onde o dono aprovou\"\n# tests 2\n# pass 0\n# fail 2\n",
+  "recorded_at": "2026-12-07T17:24:03.302Z"
+}

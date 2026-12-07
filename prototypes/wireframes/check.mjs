@@ -19,6 +19,7 @@
 //   node prototypes/wireframes/check.mjs --task11 → asserções da tarefa 11 (comentário do bento mobile documenta o tilt desktop-only)
 //   node prototypes/wireframes/check.mjs --task12 → asserções da tarefa 12 (role correto nos chips do terminal)
 //   node prototypes/wireframes/check.mjs --task13 → asserções da tarefa 13 (altura real do gap entre blocos do terminal)
+//   node prototypes/wireframes/check.mjs --task14 → asserções da tarefa 14 (índice descreve as animações reais)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -276,7 +277,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13 };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14 };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -1607,6 +1608,64 @@ function runTask13() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 14 — conserto F8 da review: o parágrafo de abertura do índice dizia
+// "sem animações", mas a entrega TEM animações aprovadas pelo dono (membrana
+// Dot Field do hero, shimmer, decode, Number Ticker, reveal do grid de
+// atividade, beam tracejado, thinking dots). O texto desatualizado engana
+// quem valida. Aplicado ao index.html:
+//   (1) o índice não diz mais "sem animações"
+//   (2) o índice descreve o estado real — "animações apenas onde o dono
+//       aprovou"
+// ---------------------------------------------------------------------------
+
+const NAMES_TASK14 = {
+  noStale:
+    "task14: the index page no longer claims sem animações — the delivery carries owner-approved animations",
+  real:
+    "task14: the index describes the real animation state — animações apenas onde o dono aprovou",
+};
+
+function runTask14() {
+  const indexPath = join(HERE, "index.html");
+  if (!existsSync(indexPath)) {
+    check(NAMES_TASK14.noStale, false, "index.html não existe em prototypes/wireframes/");
+    check(NAMES_TASK14.real, false, "index.html não existe em prototypes/wireframes/");
+    return;
+  }
+  const html = readFileSync(indexPath, "utf8");
+
+  // (1) a frase desatualizada saiu do índice
+  {
+    const problems = [];
+    if (/sem\s+animações/i.test(html)) {
+      problems.push(
+        'index.html ainda diz "sem animações" — a entrega tem animações aprovadas pelo dono (F8)',
+      );
+    }
+    check(
+      NAMES_TASK14.noStale,
+      problems.length === 0,
+      problems.join("; ") || 'nenhum "sem animações" no índice',
+    );
+  }
+
+  // (2) o estado real descrito: animações só onde o dono aprovou
+  {
+    const problems = [];
+    if (!/animações\s+apenas\s+onde\s+o\s+dono\s+aprovou/i.test(html)) {
+      problems.push(
+        'index.html não descreve o estado real — esperado "animações apenas onde o dono aprovou"',
+      );
+    }
+    check(
+      NAMES_TASK14.real,
+      problems.length === 0,
+      problems.join("; ") || 'o índice qualifica as animações como "apenas onde o dono aprovou"',
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -1620,13 +1679,13 @@ if (argv.length === 0) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14]");
   process.exitCode = 2;
 }
 

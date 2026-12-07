@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T17:18:45.443Z",
+  "updated_at": "2026-12-07T17:25:35.871Z",
   "position": {
     "unit": "figma-wireframes",
-    "task": 13,
+    "task": 14,
     "status": "reviewing",
     "base": "6465bda7e0717b99baeabbc1c88e099d717e51a0"
   },
@@ -19,8 +19,8 @@
         "answer": "Sim",
         "recorded_at": "2026-12-06T11:35:30-03:00"
       },
-      "tasks_total": 13,
-      "tasks_done": 13,
+      "tasks_total": 14,
+      "tasks_done": 14,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(figma-wireframes): scaffold foundation (content.js, index, approvals)",
@@ -35,6 +35,7 @@
         "fix(figma-wireframes): bento mobile head comment documents desktop-only tilt",
         "fix(figma-wireframes): terminal chips use group role",
         "fix(figma-wireframes): terminal output block spacing",
+        "fix(figma-wireframes): index describes real animation state",
         "feat(figma-wireframes): remaining dobras and neutral modal wireframes"
       ]
     }
@@ -117,13 +118,19 @@
       "title": "Gap entre blocos do terminal com altura real — separador do printBlock com classe h-4 nas duas páginas (achado F7 da review)",
       "commit_message": "fix(figma-wireframes): terminal output block spacing",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Índice de wireframes descreve o estado real das animações — 'sem animações' saiu; animações apenas onde o dono aprovou (achado F8 da review)",
+      "commit_message": "fix(figma-wireframes): index describes real animation state",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T17:18:45.443Z",
+    "last_run": "2026-12-07T17:24:23.435Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 32
+    "pass_count": 34
   },
   "baseline_red": null,
   "velocity": {
