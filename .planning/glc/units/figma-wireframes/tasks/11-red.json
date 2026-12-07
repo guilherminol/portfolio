@@ -1,0 +1,11 @@
+{
+  "task": 11,
+  "unit": "figma-wireframes",
+  "command": "node prototypes/wireframes/check.mjs --task11",
+  "exit_code": 1,
+  "failing": [
+    "task11: bento.mobile.html head comment documents the highlight-card B5C tilt as desktop-only and promises no mobile tilt"
+  ],
+  "output_tail": "TAP version 13\n1..1\nnot ok 1 - task11: bento.mobile.html head comment documents the highlight-card B5C tilt as desktop-only and promises no mobile tilt\n  # o comentário de cabeçalho menciona B5C/tilt sem qualificação — lê-se como tilt prometido no mobile (touch não tem hover; o tilt do card destaque é desktop-only); o comentário de cabeçalho não liga o B5C ao desktop — precisa documentar o tilt como desktop-only (ex.: \"B5C tilt apenas no desktop\")\n# tests 1\n# pass 0\n# fail 1",
+  "recorded_at": "2026-12-07T17:07:11.210Z"
+}

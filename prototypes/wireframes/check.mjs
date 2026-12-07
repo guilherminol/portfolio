@@ -16,6 +16,7 @@
 //   node prototypes/wireframes/check.mjs --task8  → asserções da tarefa 8 (guarda de movimento reduzido)
 //   node prototypes/wireframes/check.mjs --task9  → asserções da tarefa 9 (links de CV/llms.txt como placeholders)
 //   node prototypes/wireframes/check.mjs --task10 → asserções da tarefa 10 (magnificação do dock G1A nas 16 páginas)
+//   node prototypes/wireframes/check.mjs --task11 → asserções da tarefa 11 (comentário do bento mobile documenta o tilt desktop-only)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -273,7 +274,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10 };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11 };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -1399,6 +1400,62 @@ function runTask10() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 11 — conserto F5 da review: o comentário de cabeçalho do
+// bento.mobile.html promete "B5C tilt", mas o tilt é interação de
+// hover/mouse (B5C 3D tilt) e só existe no bento.desktop.html — o toque
+// não tem hover, então a página mobile de 390px não tem tilt. Decisão do
+// dono: consertar o COMENTÁRIO, documentando o tilt do card destaque como
+// desktop-only (a página fica com o glow estático):
+//   (1) o comentário não pode prometer tilt no mobile — menção de
+//       B5C/tilt sem "desktop" no mesmo comentário é promessa sem
+//       qualificação e falha
+//   (2) o comentário precisa ligar o B5C ao desktop — "B5C tilt apenas
+//       no desktop" (ou equivalente em português contendo "B5C" e
+//       "desktop" juntos)
+// ---------------------------------------------------------------------------
+
+const NAMES_TASK11 = {
+  comment:
+    "task11: bento.mobile.html head comment documents the highlight-card B5C tilt as desktop-only and promises no mobile tilt",
+};
+
+function runTask11() {
+  const pagePath = join(HERE, "bento.mobile.html");
+  if (!existsSync(pagePath)) {
+    check(NAMES_TASK11.comment, false, "bento.mobile.html não existe em prototypes/wireframes/");
+    return;
+  }
+  const html = readFileSync(pagePath, "utf8");
+  const headEnd = html.indexOf("</head>");
+  const head = headEnd === -1 ? html : html.slice(0, headEnd);
+  const comments = [...head.matchAll(/<!--([\s\S]*?)-->/g)].map((m) => m[1]);
+  // O comentário de cabeçalho é o que lista as escolhas da dobra (contém
+  // "Dobra"); sem marcador, considera todos os comentários do <head> juntos.
+  const comment = comments.find((c) => /Dobra/.test(c)) ?? comments.join("\n");
+  const problems = [];
+  const mentionsTilt = /tilt/i.test(comment) || /B5C/i.test(comment);
+  // (1) menção de tilt/B5C sem qualificação desktop no mesmo comentário —
+  //     lê-se como tilt prometido no mobile
+  if (mentionsTilt && !/desktop/i.test(comment)) {
+    problems.push(
+      'o comentário de cabeçalho menciona B5C/tilt sem qualificação — lê-se como tilt prometido no mobile (touch não tem hover; o tilt do card destaque é desktop-only)',
+    );
+  }
+  // (2) o desktop-only documentado: B5C e desktop juntos na mesma frase
+  if (!/B5C[\s\S]{0,80}?desktop|desktop[\s\S]{0,80}?B5C/i.test(comment)) {
+    problems.push(
+      'o comentário de cabeçalho não liga o B5C ao desktop — precisa documentar o tilt como desktop-only (ex.: "B5C tilt apenas no desktop")',
+    );
+  }
+  check(
+    NAMES_TASK11.comment,
+    problems.length === 0,
+    problems.join("; ") ||
+      'o comentário de cabeçalho documenta o tilt do card destaque como desktop-only ("B5C tilt apenas no desktop" — touch não tem hover)',
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -1412,13 +1469,13 @@ if (argv.length === 0) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11]");
   process.exitCode = 2;
 }
 

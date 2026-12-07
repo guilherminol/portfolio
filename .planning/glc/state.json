@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T17:02:40.240Z",
+  "updated_at": "2026-12-07T17:08:40.914Z",
   "position": {
     "unit": "figma-wireframes",
-    "task": 10,
+    "task": 11,
     "status": "reviewing",
     "base": "6465bda7e0717b99baeabbc1c88e099d717e51a0"
   },
@@ -19,8 +19,8 @@
         "answer": "Sim",
         "recorded_at": "2026-12-06T11:35:30-03:00"
       },
-      "tasks_total": 10,
-      "tasks_done": 10,
+      "tasks_total": 11,
+      "tasks_done": 11,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(figma-wireframes): scaffold foundation (content.js, index, approvals)",
@@ -32,6 +32,7 @@
         "fix(figma-wireframes): reduced motion guards for shimmer and decode",
         "fix(figma-wireframes): footer cv links as commented placeholders",
         "fix(figma-wireframes): dock magnification on all pages",
+        "fix(figma-wireframes): bento mobile head comment documents desktop-only tilt",
         "feat(figma-wireframes): remaining dobras and neutral modal wireframes"
       ]
     }
@@ -96,13 +97,19 @@
       "title": "Magnificação do dock G1A nas 16 páginas novas — hover com escala no CSS e proximidade do cursor no JS das 8 desktop, sob a guarda de movimento reduzido (achado F4 da review)",
       "commit_message": "fix(figma-wireframes): dock magnification on all pages",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Comentário do cabeçalho do bento mobile documenta o tilt do card destaque como desktop-only — touch não tem hover (achado F5 da review)",
+      "commit_message": "fix(figma-wireframes): bento mobile head comment documents desktop-only tilt",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T17:02:00.927Z",
+    "last_run": "2026-12-07T17:07:41.389Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 27
+    "pass_count": 28
   },
   "baseline_red": null,
   "velocity": {
