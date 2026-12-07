@@ -27,6 +27,7 @@
 //   node prototypes/wireframes/check.mjs --aa-contrast → asserções do contraste AA do --text-3 nos dois temas (unidade design-tokens-handoff, tarefa 6)
 //   node prototypes/wireframes/check.mjs --progress-token → asserções da barra de progresso de scroll consumindo var(--progress) (unidade design-tokens-handoff, tarefa 7)
 //   node prototypes/wireframes/check.mjs --svg-stroke → asserções do atributo SVG morto do beam (unidade design-tokens-handoff, tarefa 8)
+//   node prototypes/wireframes/check.mjs --i18n-aria-toggle → asserções do rótulo acessível bilíngue no toggle de tema (unidade design-tokens-handoff, tarefa 9)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -284,7 +285,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi, spread: runSpread, responsive: runResponsive, "modal-toggle": runModalToggle, "aa-contrast": runAaContrast, "progress-token": runProgressToken, "svg-stroke": runSvgStroke };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi, spread: runSpread, responsive: runResponsive, "modal-toggle": runModalToggle, "aa-contrast": runAaContrast, "progress-token": runProgressToken, "svg-stroke": runSvgStroke, "i18n-aria-toggle": runI18nAriaToggle };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -2789,6 +2790,92 @@ function runSvgStroke() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 9 (unidade design-tokens-handoff, achado F6 da review) — o botão
+// #theme-toggle das 18 páginas de conteúdo carregava aria-label hardcoded em
+// português ("Alternar tema (dark/light)") enquanto as páginas são bilíngues
+// via content.js — em ?lang=en o leitor de tela anuncia um rótulo em
+// português. O mecanismo traduzido já existe: applyContent() popula
+// aria-label + title de todo [data-i18n-aria] (os botões do dock já usam),
+// então o conserto é só markup + conteúdo, sem mudança de JS. O segundo
+// toggle DENTRO do diálogo dos modais (data-theme-toggle sem id) fica como
+// está. Asserções, ADITIVAS — os modos e nomes anteriores não mudam:
+//   (1) content.js expõe globals.themeToggle como par { pt, en }
+//   (2) o #theme-toggle de toda página de conteúdo carrega
+//       data-i18n-aria="globals.themeToggle" e nenhum
+//       aria-label="Alternar tema hardcoded sobra no botão
+// ---------------------------------------------------------------------------
+
+const NAMES_I18N_ARIA_TOGGLE = {
+  content:
+    'i18ntoggle: content.js exposes CONTENT.globals.themeToggle as a bilingual { pt, en } pair ("Alternar tema (dark/light)" / "Toggle theme (dark/light)")',
+  button:
+    'i18ntoggle: every content page #theme-toggle carries data-i18n-aria="globals.themeToggle" and no hardcoded aria-label="Alternar tema remains on the button (applyContent fills aria-label + title from the pair)',
+};
+
+function runI18nAriaToggle() {
+  // (1) o par globals.themeToggle existe no content.js
+  {
+    const problems = [];
+    let content = null;
+    try {
+      content = readContent();
+    } catch (err) {
+      problems.push(
+        `content.js não roda como script comum: ${String(err && err.message ? err.message : err)}`,
+      );
+    }
+    if (!content || !content.globals || typeof content.globals !== "object" || Array.isArray(content.globals)) {
+      problems.push("content.js não expõe a seção globals");
+    } else if (!isBilingualPair(content.globals.themeToggle)) {
+      problems.push(
+        "content.js não expõe globals.themeToggle como par { pt, en } de strings não vazias",
+      );
+    }
+    check(
+      NAMES_I18N_ARIA_TOGGLE.content,
+      problems.length === 0,
+      problems.join("; ") ||
+        'globals.themeToggle é par { pt, en }: "Alternar tema (dark/light)" / "Toggle theme (dark/light)"',
+    );
+  }
+
+  // (2) o botão traduzido nas 18 páginas de conteúdo — e o rótulo hardcoded
+  //     saiu do #theme-toggle (o toggle do diálogo dos modais fica como está)
+  {
+    const problems = [];
+    for (const pageName of ALL_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      const tag = html.match(/<button\b[^>]*?\bid\s*=\s*["']theme-toggle["'][^>]*>/);
+      if (!tag) {
+        problems.push(`${pageName}: sem <button id="theme-toggle"> — o botão de tema sumiu do header`);
+        continue;
+      }
+      if (!/\bdata-i18n-aria\s*=\s*["']globals\.themeToggle["']/.test(tag[0])) {
+        problems.push(
+          `${pageName}: o #theme-toggle não carrega data-i18n-aria="globals.themeToggle" — o rótulo do leitor de tela não traduz com o idioma`,
+        );
+      }
+      if (/aria-label\s*=\s*["']Alternar tema/.test(tag[0])) {
+        problems.push(
+          `${pageName}: o #theme-toggle ainda tem aria-label="Alternar tema..." hardcoded — em EN o leitor de tela anuncia português`,
+        );
+      }
+    }
+    check(
+      NAMES_I18N_ARIA_TOGGLE.button,
+      problems.length === 0,
+      problems.join("; ") ||
+        'o #theme-toggle das 18 páginas carrega data-i18n-aria="globals.themeToggle" e nenhum aria-label="Alternar tema..." hardcoded sobra no botão',
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -2796,19 +2883,19 @@ const argv = process.argv.slice(2);
 let selected = null;
 if (argv.length === 0) {
   selected = Object.keys(MODES); // sem argumento: todas as suítes implementadas
-} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi" || argv[0] === "--spread" || argv[0] === "--responsive" || argv[0] === "--modal-toggle" || argv[0] === "--aa-contrast" || argv[0] === "--progress-token" || argv[0] === "--svg-stroke")) {
+} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi" || argv[0] === "--spread" || argv[0] === "--responsive" || argv[0] === "--modal-toggle" || argv[0] === "--aa-contrast" || argv[0] === "--progress-token" || argv[0] === "--svg-stroke" || argv[0] === "--i18n-aria-toggle")) {
   const id = argv[0].slice(2);
   if (!Object.prototype.hasOwnProperty.call(MODES, id)) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle|--aa-contrast|--progress-token|--svg-stroke]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle|--aa-contrast|--progress-token|--svg-stroke|--i18n-aria-toggle]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle|--aa-contrast|--progress-token|--svg-stroke]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread|--responsive|--modal-toggle|--aa-contrast|--progress-token|--svg-stroke|--i18n-aria-toggle]");
   process.exitCode = 2;
 }
 

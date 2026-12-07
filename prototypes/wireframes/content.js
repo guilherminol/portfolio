@@ -17,6 +17,7 @@ window.CONTENT = {
       cv: { pt: "Baixar CV", en: "Download CV" },
       chat: { pt: "Abrir chat", en: "Open chat" },
     },
+    themeToggle: { pt: "Alternar tema (dark/light)", en: "Toggle theme (dark/light)" },
   },
 
   header: {
