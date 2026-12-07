@@ -2,9 +2,9 @@
   "contract": "1.0.0",
   "updated_at": "2026-12-07T23:00:25.014Z",
   "position": {
-    "unit": "design-tokens-handoff",
-    "task": 10,
-    "status": "reviewing",
+    "unit": null,
+    "task": 0,
+    "status": "idle",
     "base": "d88884625b221245d9267007a68d5fd62474f81b"
   },
   "units": [
@@ -47,12 +47,16 @@
       "slug": "design-tokens-handoff",
       "title": "Tokens do design system — paleta dark/neon validada e handoff estruturado",
       "lane": "full",
-      "status": "reviewing",
+      "status": "done",
       "spec": "docs/designs/design-tokens-handoff.md",
       "plan": ".planning/glc/units/design-tokens-handoff/plan.md",
       "plan_approval": {
         "answer": "Sim",
         "recorded_at": "2026-12-07T15:34:15-03:00"
+      },
+      "close_gate": {
+        "verdict": "GREEN",
+        "recorded_at": "2026-12-07T23:01:35.736Z"
       },
       "tasks_total": 10,
       "tasks_done": 10,
@@ -218,14 +222,14 @@
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T22:59:44.387Z",
+    "last_run": "2026-12-07T23:01:35.736Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
     "pass_count": 60
   },
   "baseline_red": null,
   "velocity": {
-    "units_done": 1,
-    "avg_tasks_per_unit": 14
+    "units_done": 2,
+    "avg_tasks_per_unit": 12
   }
 }
