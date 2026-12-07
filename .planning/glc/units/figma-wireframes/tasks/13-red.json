@@ -1,0 +1,12 @@
+{
+  "task": 13,
+  "unit": "figma-wireframes",
+  "command": "node prototypes/wireframes/check.mjs --task13",
+  "exit_code": 1,
+  "failing": [
+    "task13: the printBlock gap element gets real height (height class like h-4 or textContent newline) in both terminal pages",
+    "task13: no empty createTextNode pattern for the gap remains inside printBlock in either terminal page"
+  ],
+  "output_tail": "TAP version 13\n1..2\nnot ok 1 - task13: the printBlock gap element gets real height (height class like h-4 or textContent newline) in both terminal pages\n  # terminal.desktop.html: o gap do printBlock não tem altura real — nó de texto vazio dá altura zero e a saída empilha sem respiro; terminal.mobile.html: o gap do printBlock não tem altura real — nó de texto vazio dá altura zero e a saída empilha sem respiro\nnot ok 2 - task13: no empty createTextNode pattern for the gap remains inside printBlock in either terminal page\n  # terminal.desktop.html: o gap ainda usa createTextNode com nó vazio — altura zero entre comando e saída; terminal.mobile.html: o gap ainda usa createTextNode com nó vazio — altura zero entre comando e saída\n# tests 2\n# pass 0\n# fail 2\n",
+  "recorded_at": "2026-12-07T17:18:19.511Z"
+}

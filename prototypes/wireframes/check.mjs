@@ -18,6 +18,7 @@
 //   node prototypes/wireframes/check.mjs --task10 → asserções da tarefa 10 (magnificação do dock G1A nas 16 páginas)
 //   node prototypes/wireframes/check.mjs --task11 → asserções da tarefa 11 (comentário do bento mobile documenta o tilt desktop-only)
 //   node prototypes/wireframes/check.mjs --task12 → asserções da tarefa 12 (role correto nos chips do terminal)
+//   node prototypes/wireframes/check.mjs --task13 → asserções da tarefa 13 (altura real do gap entre blocos do terminal)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -275,7 +276,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12 };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13 };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -1521,6 +1522,91 @@ function runTask12() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 13 — conserto F7 da review: o separador de blocos dentro do
+// printBlock faz gap.appendChild(document.createTextNode("")) — nó de texto
+// vazio dá zero de altura ao div e a saída do terminal empilha sem respiro
+// entre comando e saída. O conserto dá altura real ao gap — classe de altura
+// (h-4, via Tailwind CDN) ou textContent = "\n" (o pai é whitespace-pre-wrap).
+// Aplicado às DUAS páginas do terminal:
+//   (1) o gap do printBlock ganha altura real — classe h-* ou textContent "\n"
+//   (2) o padrão createTextNode("") para o gap não existe mais no printBlock
+// ---------------------------------------------------------------------------
+
+const NAMES_TASK13 = {
+  height:
+    "task13: the printBlock gap element gets real height (height class like h-4 or textContent newline) in both terminal pages",
+  noEmptyNode:
+    "task13: no empty createTextNode pattern for the gap remains inside printBlock in either terminal page",
+};
+
+// Corpo da função printBlock do JS embutido da página — o recorte evita que
+// outro createTextNode da página (chips, saída) vala como o gap.
+function printBlockBody(js) {
+  const m = js.match(/function\s+printBlock\s*\([^)]*\)\s*\{([\s\S]*?)\n {6}\}/);
+  return m ? m[1] : "";
+}
+
+function runTask13() {
+  // (1) o gap do printBlock ganha altura real
+  {
+    const problems = [];
+    for (const pageName of TERMINAL_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const body = printBlockBody(inlineScripts(readFileSync(pagePath, "utf8")));
+      if (body === "") {
+        problems.push(`${pageName}: não achei a função printBlock no script embutido`);
+        continue;
+      }
+      const heightClass = /gap\.className\s*=\s*["'][^"']*\bh-(?:\d|\[[^\]]*\])[^"']*["']/.test(body);
+      const newlineText = /gap\.textContent\s*=\s*["']\\n["']/.test(body);
+      if (!heightClass && !newlineText) {
+        problems.push(
+          `${pageName}: o gap do printBlock não tem altura real — nó de texto vazio dá altura zero e a saída empilha sem respiro`,
+        );
+      }
+    }
+    check(
+      NAMES_TASK13.height,
+      problems.length === 0,
+      problems.join("; ") ||
+        'o gap do printBlock ganha altura real (classe h-* ou textContent "\\n") nas duas páginas do terminal',
+    );
+  }
+
+  // (2) o padrão createTextNode("") para o gap não existe mais
+  {
+    const problems = [];
+    for (const pageName of TERMINAL_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const body = printBlockBody(inlineScripts(readFileSync(pagePath, "utf8")));
+      if (body === "") {
+        problems.push(`${pageName}: não achei a função printBlock no script embutido`);
+        continue;
+      }
+      if (/createTextNode\(\s*""\s*\)|createTextNode\(\s*''\s*\)/.test(body)) {
+        problems.push(
+          `${pageName}: o gap ainda usa createTextNode com nó vazio — altura zero entre comando e saída`,
+        );
+      }
+    }
+    check(
+      NAMES_TASK13.noEmptyNode,
+      problems.length === 0,
+      problems.join("; ") ||
+        'nenhum createTextNode("") para o gap sobra no printBlock das duas páginas do terminal',
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -1534,13 +1620,13 @@ if (argv.length === 0) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13]");
   process.exitCode = 2;
 }
 

@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T17:14:05.962Z",
+  "updated_at": "2026-12-07T17:18:45.443Z",
   "position": {
     "unit": "figma-wireframes",
-    "task": 12,
+    "task": 13,
     "status": "reviewing",
     "base": "6465bda7e0717b99baeabbc1c88e099d717e51a0"
   },
@@ -19,8 +19,8 @@
         "answer": "Sim",
         "recorded_at": "2026-12-06T11:35:30-03:00"
       },
-      "tasks_total": 12,
-      "tasks_done": 12,
+      "tasks_total": 13,
+      "tasks_done": 13,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(figma-wireframes): scaffold foundation (content.js, index, approvals)",
@@ -34,6 +34,7 @@
         "fix(figma-wireframes): dock magnification on all pages",
         "fix(figma-wireframes): bento mobile head comment documents desktop-only tilt",
         "fix(figma-wireframes): terminal chips use group role",
+        "fix(figma-wireframes): terminal output block spacing",
         "feat(figma-wireframes): remaining dobras and neutral modal wireframes"
       ]
     }
@@ -110,13 +111,19 @@
       "title": "Chips do terminal com role=group — listbox exigia option e os filhos são button (achado F6 da review)",
       "commit_message": "fix(figma-wireframes): terminal chips use group role",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Gap entre blocos do terminal com altura real — separador do printBlock com classe h-4 nas duas páginas (achado F7 da review)",
+      "commit_message": "fix(figma-wireframes): terminal output block spacing",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T17:13:22.261Z",
+    "last_run": "2026-12-07T17:18:45.443Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 30
+    "pass_count": 32
   },
   "baseline_red": null,
   "velocity": {
