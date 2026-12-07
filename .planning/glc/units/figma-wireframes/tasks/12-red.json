@@ -1,0 +1,12 @@
+{
+  "task": 12,
+  "unit": "figma-wireframes",
+  "command": "node prototypes/wireframes/check.mjs --task12",
+  "exit_code": 1,
+  "failing": [
+    "task12: the chips container #tags uses role=group in both terminal pages",
+    "task12: no role=listbox remains anywhere in either terminal page"
+  ],
+  "output_tail": "TAP version 13\n1..2\nnot ok 1 - task12: the chips container #tags uses role=group in both terminal pages\n  # terminal.desktop.html: o container dos chips não usa role=\"group\"; terminal.mobile.html: o container dos chips não usa role=\"group\"\nnot ok 2 - task12: no role=listbox remains anywhere in either terminal page\n  # terminal.desktop.html: ainda tem role=\"listbox\" — os filhos do container são <button>, e listbox exige option; terminal.mobile.html: ainda tem role=\"listbox\" — os filhos do container são <button>, e listbox exige option\n# tests 2\n# pass 0\n# fail 2\n",
+  "recorded_at": "2026-12-07T17:12:42.660Z"
+}

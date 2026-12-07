@@ -17,6 +17,7 @@
 //   node prototypes/wireframes/check.mjs --task9  → asserções da tarefa 9 (links de CV/llms.txt como placeholders)
 //   node prototypes/wireframes/check.mjs --task10 → asserções da tarefa 10 (magnificação do dock G1A nas 16 páginas)
 //   node prototypes/wireframes/check.mjs --task11 → asserções da tarefa 11 (comentário do bento mobile documenta o tilt desktop-only)
+//   node prototypes/wireframes/check.mjs --task12 → asserções da tarefa 12 (role correto nos chips do terminal)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -274,7 +275,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11 };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12 };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -1456,6 +1457,70 @@ function runTask11() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 12 — conserto F6 da review: o container dos chips de comando nas
+// páginas do terminal usa role="listbox", mas os filhos gerados pelo script
+// são <button> — listbox exige filhos option e leitores de tela leem ARIA
+// inválido. O conserto é role="group" (botões já são focáveis e nomeados
+// pelo próprio texto). Aplicado às DUAS páginas do terminal:
+//   (1) o container #tags usa role="group"
+//   (2) nenhum role="listbox" sobra em nenhuma das duas páginas
+// ---------------------------------------------------------------------------
+
+const TERMINAL_PAGES = ["terminal.desktop.html", "terminal.mobile.html"];
+
+const NAMES_TASK12 = {
+  group: "task12: the chips container #tags uses role=group in both terminal pages",
+  noListbox: "task12: no role=listbox remains anywhere in either terminal page",
+};
+
+function runTask12() {
+  // (1) o container #tags usa role="group"
+  {
+    const problems = [];
+    for (const pageName of TERMINAL_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      const tag = html.match(/<div\s+id=["']tags["'][^>]*>/);
+      if (!tag) {
+        problems.push(`${pageName}: sem <div id="tags"> — o container dos chips não existe`);
+      } else if (!/\brole\s*=\s*["']group["']/.test(tag[0])) {
+        problems.push(`${pageName}: o container dos chips não usa role="group"`);
+      }
+    }
+    check(
+      NAMES_TASK12.group,
+      problems.length === 0,
+      problems.join("; ") || 'o container #tags usa role="group" nas duas páginas do terminal',
+    );
+  }
+
+  // (2) nenhum role="listbox" sobra em nenhum lugar do arquivo
+  {
+    const problems = [];
+    for (const pageName of TERMINAL_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      if (/role\s*=\s*["']listbox["']/.test(html)) {
+        problems.push(`${pageName}: ainda tem role="listbox" — os filhos do container são <button>, e listbox exige option`);
+      }
+    }
+    check(
+      NAMES_TASK12.noListbox,
+      problems.length === 0,
+      problems.join("; ") || 'nenhum role="listbox" sobra nas duas páginas do terminal',
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -1469,13 +1534,13 @@ if (argv.length === 0) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12]");
   process.exitCode = 2;
 }
 
