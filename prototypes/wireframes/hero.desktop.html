@@ -750,9 +750,13 @@
       document.getElementById("lang-toggle").addEventListener("click", function () {
         lang = lang === "pt" ? "en" : "pt";
         params.set("lang", lang);
-        history.replaceState(null, "", "?" + params.toString());
         applyContent();
         decode(document.querySelector("[data-i18n='hero.title']"), resolveKey("hero.title")[lang]);
+        try {
+          history.replaceState(null, "", "?" + params.toString());
+        } catch (e) {
+          /* file://: origin opaco — a URL fica sem ?lang, sem quebrar o toggle */
+        }
       });
 
       startScrollProgress(document.getElementById("scroll-progress"));

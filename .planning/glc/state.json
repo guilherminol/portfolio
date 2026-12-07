@@ -1,10 +1,10 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-06T18:52:27.530Z",
+  "updated_at": "2026-12-07T16:39:39.298Z",
   "position": {
     "unit": "figma-wireframes",
-    "task": 6,
-    "status": "executing",
+    "task": 7,
+    "status": "reviewing",
     "base": "6465bda7e0717b99baeabbc1c88e099d717e51a0"
   },
   "units": [
@@ -12,15 +12,15 @@
       "slug": "figma-wireframes",
       "title": "Wireframes e protótipo hi-fi HTML — 7 dobras em Desktop 1440px e Mobile",
       "lane": "full",
-      "status": "executing",
+      "status": "reviewing",
       "spec": "docs/designs/figma-wireframes.md",
       "plan": ".planning/glc/units/figma-wireframes/plan.md",
       "plan_approval": {
         "answer": "Sim",
         "recorded_at": "2026-12-06T11:35:30-03:00"
       },
-      "tasks_total": 6,
-      "tasks_done": 6,
+      "tasks_total": 7,
+      "tasks_done": 7,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(figma-wireframes): scaffold foundation (content.js, index, approvals)",
@@ -28,6 +28,7 @@
         "fix(figma-wireframes): hero animation visibility and dock magnification",
         "fix(figma-wireframes): interactive dot field on hover",
         "fix(figma-wireframes): dot field membrane behavior from kokonut demo",
+        "fix(figma-wireframes): lang toggle applies content before replaceState",
         "feat(figma-wireframes): remaining dobras and neutral modal wireframes"
       ]
     }
@@ -68,13 +69,19 @@
       "title": "Wireframes das dobras 2–7 em desktop e mobile, 4 modais neutros da Fase 2",
       "commit_message": "feat(figma-wireframes): remaining dobras and neutral modal wireframes",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Toggle PT|EN aplica o conteúdo antes de tocar na URL — replaceState protegido nas 18 páginas",
+      "commit_message": "fix(figma-wireframes): lang toggle applies content before replaceState",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-06T18:52:27.530Z",
+    "last_run": "2026-12-07T16:38:38.491Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 20
+    "pass_count": 21
   },
   "baseline_red": null,
   "velocity": {

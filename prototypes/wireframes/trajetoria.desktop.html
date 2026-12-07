@@ -283,9 +283,13 @@
       document.getElementById("lang-toggle").addEventListener("click", function () {
         lang = lang === "pt" ? "en" : "pt";
         params.set("lang", lang);
-        history.replaceState(null, "", "?" + params.toString());
         applyContent();
         renderDynamic();
+        try {
+          history.replaceState(null, "", "?" + params.toString());
+        } catch (e) {
+          /* file://: origin opaco — a URL fica sem ?lang, sem quebrar o toggle */
+        }
       });
 
       // G2A Scroll progress — barra fina no topo

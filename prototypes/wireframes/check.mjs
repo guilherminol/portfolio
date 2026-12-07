@@ -12,6 +12,7 @@
 //   node prototypes/wireframes/check.mjs --task3  → asserções da tarefa 3 (demais dobras + modais neutros)
 //   node prototypes/wireframes/check.mjs --task4  → asserções da tarefa 4 (conserto das animações)
 //   node prototypes/wireframes/check.mjs --task6  → asserções da tarefa 6 (Dot Field membrana Kokonut)
+//   node prototypes/wireframes/check.mjs --task7  → asserções da tarefa 7 (ordem do toggle PT|EN)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -269,7 +270,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6 };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7 };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -968,6 +969,73 @@ function runTask6() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 7 — conserto do toggle PT|EN (achado F1 da review): em file:// o
+// history.replaceState lança SecurityError (origin opaco) e, quando vem antes,
+// a exceção mata o handler antes de applyContent — o idioma nunca muda no
+// clique. Aplicado às 18 páginas de protótipo:
+//   (1) applyContent() (e o re-decode do título, onde existe) é chamado ANTES
+//       de qualquer history.replaceState dentro do handler
+//   (2) o history.replaceState está protegido por try { ... } catch (e) { ... }
+// ---------------------------------------------------------------------------
+
+const ALL_PAGES = [...HERO_PAGES, ...TASK3_PAGES];
+
+const NAMES_TASK7 = {
+  order:
+    "task7: lang toggle applies content (and title re-decode where present) before touching the URL and wraps history.replaceState in try/catch in all 18 prototype pages",
+};
+
+function runTask7() {
+  const problems = [];
+  for (const pageName of ALL_PAGES) {
+    const pagePath = join(HERE, pageName);
+    if (!existsSync(pagePath)) {
+      problems.push(`${pageName} não existe`);
+      continue;
+    }
+    const js = inlineScripts(readFileSync(pagePath, "utf8"));
+    const handler = js.match(
+      /getElementById\(\s*["']lang-toggle["']\s*\)\.addEventListener\(\s*["']click["']\s*,\s*function\s*\([^)]*\)\s*\{([\s\S]*?)\}\);/,
+    );
+    if (!handler) {
+      problems.push(`${pageName}: não achei o handler de click do #lang-toggle`);
+      continue;
+    }
+    const body = handler[1];
+    const rsIdx = body.indexOf("history.replaceState");
+    if (rsIdx === -1) {
+      problems.push(`${pageName}: o handler não atualiza a URL (sem history.replaceState)`);
+      continue;
+    }
+    const acIdx = body.indexOf("applyContent()");
+    if (acIdx === -1) {
+      problems.push(`${pageName}: o handler não reaplica o conteúdo (sem applyContent())`);
+      continue;
+    }
+    if (acIdx > rsIdx) {
+      problems.push(
+        `${pageName}: applyContent() vem DEPOIS de history.replaceState — em file:// (origin opaco) a exceção mata o handler antes da troca de idioma`,
+      );
+    }
+    const decIdx = body.indexOf("decode(");
+    if (decIdx !== -1 && decIdx > rsIdx) {
+      problems.push(`${pageName}: o re-decode do título vem DEPOIS de history.replaceState`);
+    }
+    if (!/try\s*\{[\s\S]*?history\.replaceState[\s\S]*?\}\s*catch\s*\(\s*\w+\s*\)\s*\{/.test(body)) {
+      problems.push(
+        `${pageName}: history.replaceState não está protegido por try { ... } catch (e) { ... } — em file:// a chamada lança SecurityError`,
+      );
+    }
+  }
+  check(
+    NAMES_TASK7.order,
+    problems.length === 0,
+    problems.join("; ") ||
+      "nas 18 páginas o toggle aplica o conteúdo (e o re-decode do título, onde existe) antes de tocar na URL e o replaceState é protegido por try/catch",
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -981,13 +1049,13 @@ if (argv.length === 0) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7]");
   process.exitCode = 2;
 }
 
