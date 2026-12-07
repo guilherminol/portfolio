@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T16:48:07.498Z",
+  "updated_at": "2026-12-07T16:55:31.791Z",
   "position": {
     "unit": "figma-wireframes",
-    "task": 8,
+    "task": 9,
     "status": "reviewing",
     "base": "6465bda7e0717b99baeabbc1c88e099d717e51a0"
   },
@@ -19,8 +19,8 @@
         "answer": "Sim",
         "recorded_at": "2026-12-06T11:35:30-03:00"
       },
-      "tasks_total": 8,
-      "tasks_done": 8,
+      "tasks_total": 9,
+      "tasks_done": 9,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(figma-wireframes): scaffold foundation (content.js, index, approvals)",
@@ -30,6 +30,7 @@
         "fix(figma-wireframes): dot field membrane behavior from kokonut demo",
         "fix(figma-wireframes): lang toggle applies content before replaceState",
         "fix(figma-wireframes): reduced motion guards for shimmer and decode",
+        "fix(figma-wireframes): footer cv links as commented placeholders",
         "feat(figma-wireframes): remaining dobras and neutral modal wireframes"
       ]
     }
@@ -82,13 +83,19 @@
       "title": "Guarda de movimento reduzido — @media desliga a varredura do shimmer e o decode escreve o texto final direto sem rAF nos dois hero pages",
       "commit_message": "fix(figma-wireframes): reduced motion guards for shimmer and decode",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Footer: links de CV e llms.txt como placeholders comentados — caminho de produção anotado para a Fase 3 (achado F3 da review)",
+      "commit_message": "fix(figma-wireframes): footer cv links as commented placeholders",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T16:47:06.344Z",
+    "last_run": "2026-12-07T16:54:34.032Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 23
+    "pass_count": 25
   },
   "baseline_red": null,
   "velocity": {

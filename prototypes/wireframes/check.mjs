@@ -14,6 +14,7 @@
 //   node prototypes/wireframes/check.mjs --task6  → asserções da tarefa 6 (Dot Field membrana Kokonut)
 //   node prototypes/wireframes/check.mjs --task7  → asserções da tarefa 7 (ordem do toggle PT|EN)
 //   node prototypes/wireframes/check.mjs --task8  → asserções da tarefa 8 (guarda de movimento reduzido)
+//   node prototypes/wireframes/check.mjs --task9  → asserções da tarefa 9 (links de CV/llms.txt como placeholders)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -271,7 +272,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8 };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9 };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -1167,6 +1168,118 @@ function runTask8() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 9 — conserto F3 da review: os links de CV e llms.txt carregavam href
+// absoluto (/public/cv/..., /llms.txt). Nada existe nesses caminhos no repo e,
+// sobre file://, a barra inicial resolve para a raiz do disco
+// (file:///C:/public/... — o clique dá 404). Decisão do dono: placeholders
+// href="#" com comentário HTML do caminho de produção — os PDFs reais entram
+// na Fase 3/deploy e prototypes/ não guarda CV. Aplicado às DUAS páginas do
+// footer:
+//   (1) nenhum <a href> da página começa com "/" (caminho absoluto)
+//   (2) as três âncoras (cv-pt, cv-en, llms.txt) usam href="#" com o
+//       comentário do caminho de produção junto (produção: /public/cv/...
+//       e produção: /llms.txt)
+// ---------------------------------------------------------------------------
+
+const FOOTER_PAGES = ["footer.desktop.html", "footer.mobile.html"];
+
+const NAMES_TASK9 = {
+  noAbsolute:
+    "task9: no <a href> link in footer.desktop.html or footer.mobile.html starts with / (absolute path breaks over file://)",
+  placeholders:
+    'task9: cv-pt, cv-en and llms.txt anchors use href="#" with the production-path HTML comment right beside them (produção: /public/cv/..., produção: /llms.txt) in both footer pages',
+};
+
+// Todas as âncoras <a ...> da página com índice, href e data-i18n extraídos.
+function collectAnchors(html) {
+  const anchors = [];
+  const re = /<a\s[^>]*?>/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const tag = m[0];
+    anchors.push({
+      index: m.index,
+      href: ((tag.match(/\bhref\s*=\s*["']([^"']*)["]/) ?? [])[1] ?? "").trim(),
+      i18n: (tag.match(/\bdata-i18n\s*=\s*["']([^"']*)["]/) ?? [])[1] ?? "",
+    });
+  }
+  return anchors;
+}
+
+function runTask9() {
+  // (1) nenhum <a href> começa com "/" — absoluto quebra o clique em file://
+  {
+    const problems = [];
+    for (const pageName of FOOTER_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      for (const a of collectAnchors(html)) {
+        if (a.href.startsWith("/")) {
+          problems.push(
+            `${pageName}: <a href="${a.href}"> usa caminho absoluto — sobre file:// resolve para a raiz do disco (file:///C:${a.href})`,
+          );
+        }
+      }
+    }
+    check(
+      NAMES_TASK9.noAbsolute,
+      problems.length === 0,
+      problems.join("; ") ||
+        'nenhum <a href> dos dois footers começa com / — os placeholders usam href="#"',
+    );
+  }
+
+  // (2) os três links viram href="#" com comentário do caminho de produção
+  //     junto à âncora (janela de 300 chars em volta do <a>)
+  {
+    const problems = [];
+    const placeholders = [
+      { key: "footer.cvPt", comment: "produção: /public/cv/cv-pt.pdf" },
+      { key: "footer.cvEn", comment: "produção: /public/cv/cv-en.pdf" },
+      { key: "footer.llms", comment: "produção: /llms.txt" },
+    ];
+    for (const pageName of FOOTER_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      const anchors = collectAnchors(html);
+      for (const p of placeholders) {
+        const anchor = anchors.find((a) => a.i18n === p.key);
+        if (!anchor) {
+          problems.push(`${pageName}: não achei a âncora data-i18n="${p.key}"`);
+          continue;
+        }
+        if (anchor.href !== "#") {
+          problems.push(
+            `${pageName}: a âncora ${p.key} usa href="${anchor.href}" — o placeholder esperado é href="#"`,
+          );
+        }
+        const start = Math.max(0, anchor.index - 300);
+        const end = Math.min(html.length, anchor.index + 300);
+        if (!html.slice(start, end).includes(p.comment)) {
+          problems.push(
+            `${pageName}: sem o comentário <!-- ${p.comment} --> junto à âncora ${p.key}`,
+          );
+        }
+      }
+    }
+    check(
+      NAMES_TASK9.placeholders,
+      problems.length === 0,
+      problems.join("; ") ||
+        'cv-pt, cv-en e llms.txt são href="#" com o comentário <!-- produção: ... --> do caminho real nos dois footers',
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -1180,13 +1293,13 @@ if (argv.length === 0) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9]");
   process.exitCode = 2;
 }
 
