@@ -2199,7 +2199,11 @@ function runSpread() {
 //   (2) o <body> de toda página carrega overflow-x-hidden — transbordo
 //       eventual nunca vira scroll lateral
 //   (3) cada página desktop traz classes de breakpoint (md:/lg:) nos layouts
-//       internos — grids que colapsam e paddings que refluem em telas menores
+//       internos — grids que colapsam e paddings que refluem em telas menores;
+//       apertada no conserto F7 da review: todo utility grid-cols-N (N >= 2)
+//       SEM prefixo responsivo precisa do par de colapso grid-cols-1
+//       md:grid-cols-N no MESMO atributo class — um grid fixo que nunca
+//       colapsa falha aqui, nomeando a página e a classe ofensora
 //   (4) toda página declara a meta viewport (o dono abre por navegador real,
 //       PC e mobile)
 // ---------------------------------------------------------------------------
@@ -2216,6 +2220,31 @@ const NAMES_RESPONSIVE = {
   viewport:
     "responsive: every page declares the viewport meta tag",
 };
+
+// Todo utility grid-cols-N (N >= 2) SEM prefixo responsivo num atributo class
+// precisa do par de colapso no MESMO atributo: grid-cols-1 md:grid-cols-N —
+// o grid nasce de 1 coluna no mobile e abre N colunas só no breakpoint md.
+// (F7) o count de md:/lg: não via um grid fixo: duas classes md:px-* de
+// padding bastavam para o guard passar sem nenhum grid colapsando.
+function collectGridPairProblems(pageName, html) {
+  const problems = [];
+  const attrRe = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+  let m;
+  while ((m = attrRe.exec(html)) !== null) {
+    const classes = (m[1] ?? m[2] ?? "").trim().split(/\s+/).filter(Boolean);
+    for (const cls of classes) {
+      const hit = cls.match(/^grid-cols-(\d+)$/);
+      if (!hit || Number(hit[1]) < 2) continue;
+      const n = hit[1];
+      if (!classes.includes("grid-cols-1") || !classes.includes(`md:grid-cols-${n}`)) {
+        problems.push(
+          `${pageName}: "${cls}" sem o par de colapso grid-cols-1 md:grid-cols-${n} no mesmo class — o grid nasce fixo e não colapsa em telas menores`,
+        );
+      }
+    }
+  }
+  return problems;
+}
 
 function runResponsive() {
   // (1) zero largura fixa de moldura; as molduras viram max-w fluido
@@ -2301,12 +2330,15 @@ function runResponsive() {
           `${pageName} tem só ${breakpoints.length} classe(s) de breakpoint (md:/lg:) — o layout interno não reflui em larguras menores`,
         );
       }
+      // (F7) aperto: todo grid-cols-N (N >= 2) sem prefixo precisa do par de
+      // colapso grid-cols-1 md:grid-cols-N no MESMO atributo class
+      problems.push(...collectGridPairProblems(pageName, html));
     }
     check(
       NAMES_RESPONSIVE.breakpoints,
       problems.length === 0,
       problems.join("; ") ||
-        `as ${DESKTOP_PAGES.length} páginas desktop trazem classes md:/lg: nos layouts internos (grids que colapsam, paddings que refluem)`,
+        `as ${DESKTOP_PAGES.length} páginas desktop trazem classes md:/lg: nos layouts internos e todo grid-cols-N (N >= 2) vem com o par de colapso grid-cols-1 md:grid-cols-N no mesmo class (grids que colapsam, paddings que refluem)`,
     );
   }
 

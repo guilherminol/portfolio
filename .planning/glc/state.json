@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T22:50:57.975Z",
+  "updated_at": "2026-12-07T23:00:25.014Z",
   "position": {
     "unit": "design-tokens-handoff",
-    "task": 9,
+    "task": 10,
     "status": "reviewing",
     "base": "d88884625b221245d9267007a68d5fd62474f81b"
   },
@@ -54,8 +54,8 @@
         "answer": "Sim",
         "recorded_at": "2026-12-07T15:34:15-03:00"
       },
-      "tasks_total": 9,
-      "tasks_done": 9,
+      "tasks_total": 10,
+      "tasks_done": 10,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(design-tokens-handoff): tokens.css and theme-aware scaffolding",
@@ -66,7 +66,8 @@
         "fix(design-tokens-handoff): dark text-3 token passes AA contrast",
         "fix(design-tokens-handoff): scroll progress consumes progress token",
         "fix(design-tokens-handoff): remove dead svg stroke attribute",
-        "fix(design-tokens-handoff): bilingual aria label on theme toggle"
+        "fix(design-tokens-handoff): bilingual aria label on theme toggle",
+        "fix(design-tokens-handoff): tighten responsive grid collapse assertion"
       ]
     }
   ],
@@ -208,10 +209,16 @@
       "title": "Rótulo acessível bilíngue no toggle de tema (achado F6 da review) — o #theme-toggle das 18 páginas deixa o aria-label hardcoded em português e passa a usar data-i18n-aria=\"globals.themeToggle\" com o par novo globals.themeToggle no content.js; applyContent popula aria-label + title nos dois idiomas; modo --i18n-aria-toggle novo no check",
       "commit_message": "fix(design-tokens-handoff): bilingual aria label on theme toggle",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Asserção de breakpoints apertada (achado F7 da review) — todo grid-cols-N (N >= 2) sem prefixo responsivo nas páginas desktop precisa do par de colapso grid-cols-1 md:grid-cols-N no MESMO class; o count md:/lg: deixava passar um grid fixo que nunca colapsa; buraco demonstrado em fixture sintético no temp do SO e guarda nova no modo --responsive",
+      "commit_message": "fix(design-tokens-handoff): tighten responsive grid collapse assertion",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T22:50:20.617Z",
+    "last_run": "2026-12-07T22:59:44.387Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
     "pass_count": 60
