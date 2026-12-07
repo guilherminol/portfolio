@@ -20,6 +20,7 @@
 //   node prototypes/wireframes/check.mjs --task12 → asserções da tarefa 12 (role correto nos chips do terminal)
 //   node prototypes/wireframes/check.mjs --task13 → asserções da tarefa 13 (altura real do gap entre blocos do terminal)
 //   node prototypes/wireframes/check.mjs --task14 → asserções da tarefa 14 (índice descreve as animações reais)
+//   node prototypes/wireframes/check.mjs --tokens → asserções da fundação de tema (unidade design-tokens-handoff)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -277,7 +278,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14 };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -1666,6 +1667,248 @@ function runTask14() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 1 (unidade design-tokens-handoff) — fundação de tema: o artefato
+// tokens.css com os dois temas completos, o mecanismo Tailwind inline
+// mapeando as cores semânticas para as variáveis e o botão de tema nas 18
+// páginas de conteúdo (o index é catálogo e fica sem o botão). A pele
+// semântica (troca das utilities neutras pelas classes bg-bg, text-text-1
+// etc.) vem nas tarefas 2-3 — aqui o MECANISMO inteiro precisa estar no
+// lugar, e as asserções dos modos anteriores continuam valendo:
+//   (1) tokens.css existe, é CSS puro (sem JS) e define os dois temas
+//       (:root dark + [data-theme="light"] light) com a cobertura mínima da
+//       spec — bg, surface, border, text-1/2/3, accent base/hover/glow,
+//       famílias de fonte mono+sans, escala de espaçamento, ring de foco,
+//       cor da barra de progresso de scroll, cor de ::selection e cor de
+//       placeholder de input — um valor por tema para cada
+//   (2) as 19 páginas carregam tokens.css por <link> e o Google Fonts das
+//       duas famílias (JetBrains Mono + Inter)
+//   (3) as 19 páginas contêm o tailwind.config inline mapeando as cores
+//       semânticas (bg, surface, border, text-1/2/3, accent) para var(--...)
+//   (4) as 18 páginas de conteúdo têm o botão #theme-toggle no header com
+//       handler que alterna o data-theme do <html> sem recarregar — o
+//       index.html (catálogo) não tem o botão
+// ---------------------------------------------------------------------------
+
+const TOKENS_PAGES = [...HERO_PAGES, ...TASK3_PAGES, "index.html"]; // as 19 páginas
+
+const NAMES_TOKENS = {
+  file:
+    "tokens: tokens.css exists, is pure CSS (no JS) and defines both themes (:root dark + data-theme light) covering bg, surface, border, text-1/2/3, accent base/hover/glow, font families mono+sans, spacing scale, focus ring, scroll progress, selection and placeholder colors",
+  links:
+    "tokens: all 19 pages link tokens.css and load both Google Fonts families (JetBrains Mono + Inter)",
+  config:
+    "tokens: all 19 pages carry an inline tailwind.config mapping the semantic colors (bg, surface, border, text-1/2/3, accent) to var(--...)",
+  toggle:
+    "tokens: the 18 content pages carry a #theme-toggle button in the header flipping data-theme without reload — index.html (catalog) carries none",
+};
+
+// Variáveis que cada um dos dois blocos de tema precisa definir (cobertura
+// mínima da spec — o que faltar viraria decisão solta na Fase 2).
+const REQUIRED_THEME_VARS = [
+  "--bg", "--surface", "--border",
+  "--text-1", "--text-2", "--text-3",
+  "--accent", "--accent-hover", "--accent-glow",
+  "--font-mono", "--font-sans",
+  "--focus-ring", "--progress", "--selection-bg", "--placeholder",
+];
+
+// Acentos válidos por tema: dark usa o Lima aprovado (#a3e635); light usa a
+// família lime escurecida que passa em >= 4.5:1 sobre #fafafa para texto
+// pequeno (#65a30d fica ~3:1 e não basta; #4d7c0f e #3f6212 passam).
+const DARK_ACCENT = "#a3e635";
+const LIGHT_ACCENTS_OK = ["#4d7c0f", "#3f6212"];
+
+// Divide um CSS flat (sem blocos aninhados) em { selector, body } — é o que
+// tokens.css precisa ser: variáveis e regras de base, sem media queries.
+function cssBlocks(css) {
+  const noComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  return [...noComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+    selector: m[1].trim(),
+    body: m[2],
+  }));
+}
+
+// Nomes de variáveis definidas num bloco (--x: valor).
+function varsOf(blockBody) {
+  return [...blockBody.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]);
+}
+
+function runTokens() {
+  // (1) tokens.css: existe, CSS puro, dois temas, cobertura mínima por tema
+  {
+    const tokensPath = join(HERE, "tokens.css");
+    const problems = [];
+    if (!existsSync(tokensPath)) {
+      problems.push("prototypes/wireframes/tokens.css não existe — o artefato de handoff não foi criado");
+    } else {
+      const css = readFileSync(tokensPath, "utf8");
+      if (/<script/i.test(css) || /\bfunction\b/.test(css) || /\b(?:import|export)\s/.test(css)) {
+        problems.push('tokens.css não é CSS puro — contém JS (<script>, function, import/export)');
+      }
+      const blocks = cssBlocks(css);
+      const dark = blocks.find((b) => b.selector === ":root");
+      const light = blocks.find((b) => b.selector === '[data-theme="light"]');
+      if (!dark) {
+        problems.push('tokens.css não tem o bloco :root — o tema dark (padrão) não está definido');
+      }
+      if (!light) {
+        problems.push('tokens.css não tem o bloco [data-theme="light"] — o tema light não está definido');
+      }
+      for (const [label, block] of [["dark", dark], ["light", light]]) {
+        if (!block) continue;
+        const defined = varsOf(block.body);
+        const missing = REQUIRED_THEME_VARS.filter((v) => !defined.includes(v));
+        if (missing.length > 0) {
+          problems.push(`tokens.css: o tema ${label} não define: ${missing.join(", ")}`);
+        }
+        const spaceVars = defined.filter((v) => /^--space-\d+$/.test(v));
+        if (spaceVars.length < 4) {
+          problems.push(
+            `tokens.css: o tema ${label} tem só ${spaceVars.length} variáveis de espaçamento (--space-N) — a escala mínima é 4 passos`,
+          );
+        }
+      }
+      if (dark) {
+        const accent = (dark.body.match(/--accent\s*:\s*([^;\s]+)/) ?? [])[1] ?? "";
+        if (accent.toLowerCase() !== DARK_ACCENT) {
+          problems.push(
+            `tokens.css: o acento do tema dark é ${accent} — esperado o Lima aprovado ${DARK_ACCENT}`,
+          );
+        }
+      }
+      if (light) {
+        const accent = (light.body.match(/--accent\s*:\s*([^;\s]+)/) ?? [])[1] ?? "";
+        if (!LIGHT_ACCENTS_OK.includes(accent.toLowerCase())) {
+          problems.push(
+            `tokens.css: o acento do tema light é ${accent} — precisa da família lime escurecida com >= 4.5:1 sobre #fafafa (${LIGHT_ACCENTS_OK.join(" ou ")})`,
+          );
+        }
+      }
+    }
+    check(
+      NAMES_TOKENS.file,
+      problems.length === 0,
+      problems.join("; ") ||
+        "tokens.css existe, é CSS puro e define os dois temas completos (:root dark + [data-theme=\"light\"] light) com a cobertura mínima da spec",
+    );
+  }
+
+  // (2) as 19 páginas carregam tokens.css + o Google Fonts das duas famílias
+  {
+    const problems = [];
+    for (const pageName of TOKENS_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      if (!/<link\b[^>]*\bhref\s*=\s*["']tokens\.css["']/i.test(html)) {
+        problems.push(`${pageName} não carrega tokens.css por <link href="tokens.css">`);
+      }
+      const fontHrefs = [...html.matchAll(/\bhref\s*=\s*["']([^"']*fonts\.googleapis\.com[^"']*)["']/gi)].map(
+        (m) => m[1],
+      );
+      if (fontHrefs.length === 0) {
+        problems.push(`${pageName} não carrega o Google Fonts (link fonts.googleapis.com ausente)`);
+      } else {
+        const css2 = fontHrefs.find(
+          (href) => /family=JetBrains\+Mono|family=JetBrains%20Mono/i.test(href) && /family=Inter/i.test(href),
+        );
+        if (!css2) {
+          problems.push(
+            `${pageName} não carrega as duas famílias no mesmo link css2 do Google Fonts (JetBrains Mono + Inter)`,
+          );
+        }
+      }
+    }
+    check(
+      NAMES_TOKENS.links,
+      problems.length === 0,
+      problems.join("; ") ||
+        "as 19 páginas carregam tokens.css por <link> e o Google Fonts com JetBrains Mono + Inter",
+    );
+  }
+
+  // (3) o tailwind.config inline mapeando as cores semânticas para var(--...)
+  {
+    const problems = [];
+    const semanticColors = ["bg", "surface", "border", "text-1", "text-2", "text-3", "accent"];
+    for (const pageName of TOKENS_PAGES) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      if (!/tailwind\.config\s*=/.test(html)) {
+        problems.push(`${pageName} não tem o tailwind.config inline`);
+        continue;
+      }
+      const missing = semanticColors.filter(
+        (color) =>
+          !new RegExp(`["']?${color.replaceAll("-", "\\-")}["']?\\s*:\\s*["']var\\(--${color.replaceAll("-", "\\-")}\\)["']`).test(html),
+      );
+      if (missing.length > 0) {
+        problems.push(`${pageName}: o tailwind.config não mapeia para var(--...): ${missing.join(", ")}`);
+      }
+    }
+    check(
+      NAMES_TOKENS.config,
+      problems.length === 0,
+      problems.join("; ") ||
+        "as 19 páginas trazem o tailwind.config inline mapeando bg, surface, border, text-1/2/3 e accent para var(--...)",
+    );
+  }
+
+  // (4) o botão de tema nas 18 páginas de conteúdo — index fica sem
+  {
+    const problems = [];
+    const contentPages = TOKENS_PAGES.filter((name) => name !== "index.html");
+    for (const pageName of contentPages) {
+      const pagePath = join(HERE, pageName);
+      if (!existsSync(pagePath)) {
+        problems.push(`${pageName} não existe`);
+        continue;
+      }
+      const html = readFileSync(pagePath, "utf8");
+      const header = html.match(/<header\b[\s\S]*?<\/header>/i);
+      const headerHtml = header ? header[0] : "";
+      if (!headerHtml) {
+        problems.push(`${pageName} não tem <header> — o botão de tema precisa ficar no header`);
+        continue;
+      }
+      if (!/id\s*=\s*["']theme-toggle["']/.test(headerHtml)) {
+        problems.push(`${pageName}: o header não tem o botão id="theme-toggle"`);
+      }
+      const js = inlineScripts(html);
+      const handler = js.match(
+        /getElementById\(\s*["']theme-toggle["']\s*\)\.addEventListener\(\s*["']click["']/,
+      );
+      if (!handler) {
+        problems.push(`${pageName}: sem listener de click no #theme-toggle — o botão não alterna nada`);
+      }
+      if (!/(dataset\.theme|setAttribute\(\s*["']data-theme["']|classList\.(?:add|toggle|remove)\(\s*["']data-theme)/.test(js)) {
+        problems.push(`${pageName}: o handler não alterna o data-theme do <html>`);
+      }
+      if (/location\.reload/.test(js)) {
+        problems.push(`${pageName}: o tema não pode recarregar a página (location.reload)`);
+      }
+    }
+    const indexPath = join(HERE, "index.html");
+    if (existsSync(indexPath) && /id\s*=\s*["']theme-toggle["']/.test(readFileSync(indexPath, "utf8"))) {
+      problems.push("index.html tem o botão de tema — o catálogo fica sem o toggle (spec)");
+    }
+    check(
+      NAMES_TOKENS.toggle,
+      problems.length === 0,
+      problems.join("; ") ||
+        "as 18 páginas de conteúdo têm o #theme-toggle no header alternando o data-theme sem recarregar, e o index.html fica sem o botão",
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -1673,19 +1916,19 @@ const argv = process.argv.slice(2);
 let selected = null;
 if (argv.length === 0) {
   selected = Object.keys(MODES); // sem argumento: todas as suítes implementadas
-} else if (argv.length === 1 && /^--task\d+$/.test(argv[0])) {
+} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens")) {
   const id = argv[0].slice(2);
   if (!Object.prototype.hasOwnProperty.call(MODES, id)) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens]");
   process.exitCode = 2;
 }
 

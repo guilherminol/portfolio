@@ -8,6 +8,34 @@
        + módulo de conteúdo bilíngue em script comum. Todo texto visível
        vem de content.js (pares { pt, en }); o idioma vem do ?lang (PT padrão). -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Mecanismo do tema (design-tokens-handoff, tarefa 1): as cores
+    // semânticas mapeiam as variáveis de tokens.css — a troca dark/light
+    // acontece só no data-theme do <html>, sem tocar em classe nenhuma.
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: "var(--bg)",
+            surface: "var(--surface)",
+            border: "var(--border)",
+            "text-1": "var(--text-1)",
+            "text-2": "var(--text-2)",
+            "text-3": "var(--text-3)",
+            accent: "var(--accent)",
+          },
+          fontFamily: {
+            mono: "var(--font-mono)",
+            sans: "var(--font-sans)",
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <script src="content.js"></script>
   <style>
     body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
@@ -64,6 +92,10 @@
       <div class="flex h-14 items-center justify-between px-5 text-sm">
         <span data-i18n="header.brand" class="font-semibold text-neutral-100"></span>
         <div class="flex items-center gap-2.5">
+          <button id="theme-toggle" type="button" aria-label="Alternar tema (dark/light)" title="Alternar tema dark/light"
+            class="rounded-md border border-neutral-700 px-2.5 py-1.5 text-xs text-neutral-200 hover:bg-neutral-800">
+            <span aria-hidden="true">◐</span>
+          </button>
           <button id="lang-toggle" type="button"
             class="rounded-md border border-neutral-700 px-2.5 py-1 text-xs text-neutral-200 hover:bg-neutral-800">
             <span data-i18n="globals.langToggle"></span>
@@ -743,6 +775,18 @@
 
       startScrollProgress(document.getElementById("scroll-progress"));
       startDotField(document.getElementById("dot-field"));
+    })();
+  </script>
+  <script>
+    // Botão de tema — dark é o padrão (o <html> sem data-theme cai no
+    // :root de tokens.css). O clique alterna o data-theme no <html> sem
+    // recarregar e sem persistência: detecção automática e localStorage
+    // chegam na implementação de produção (Fase 2).
+    (function () {
+      var root = document.documentElement;
+      document.getElementById("theme-toggle").addEventListener("click", function () {
+        root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+      });
     })();
   </script>
 </body>

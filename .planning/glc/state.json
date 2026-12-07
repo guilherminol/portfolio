@@ -1,11 +1,11 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T17:25:35.871Z",
+  "updated_at": "2026-12-07T18:46:42.519Z",
   "position": {
-    "unit": null,
-    "task": 0,
-    "status": "idle",
-    "base": "6465bda7e0717b99baeabbc1c88e099d717e51a0"
+    "unit": "design-tokens-handoff",
+    "task": 1,
+    "status": "executing",
+    "base": "d88884625b221245d9267007a68d5fd62474f81b"
   },
   "units": [
     {
@@ -41,6 +41,26 @@
         "fix(figma-wireframes): terminal output block spacing",
         "fix(figma-wireframes): index describes real animation state",
         "feat(figma-wireframes): remaining dobras and neutral modal wireframes"
+      ]
+    },
+    {
+      "slug": "design-tokens-handoff",
+      "title": "Tokens do design system — paleta dark/neon validada e handoff estruturado",
+      "lane": "full",
+      "status": "executing",
+      "spec": "docs/designs/design-tokens-handoff.md",
+      "plan": ".planning/glc/units/design-tokens-handoff/plan.md",
+      "plan_approval": {
+        "answer": "Sim",
+        "recorded_at": "2026-12-07T15:34:15-03:00"
+      },
+      "tasks_total": 3,
+      "tasks_done": 1,
+      "tasks_exempt": 0,
+      "commit_messages": [
+        "feat(design-tokens-handoff): tokens.css and theme-aware scaffolding",
+        "feat(design-tokens-handoff): hero hi-fi in both themes",
+        "feat(design-tokens-handoff): theme applied to remaining pages"
       ]
     }
   ],
@@ -128,13 +148,19 @@
       "title": "Índice de wireframes descreve o estado real das animações — 'sem animações' saiu; animações apenas onde o dono aprovou (achado F8 da review)",
       "commit_message": "fix(figma-wireframes): index describes real animation state",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Fundação de tema — tokens.css com os dois temas completos, tailwind.config inline mapeando as cores semânticas e botão de tema nas 18 páginas de conteúdo",
+      "commit_message": "feat(design-tokens-handoff): tokens.css and theme-aware scaffolding",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T17:26:34.209Z",
+    "last_run": "2026-12-07T18:46:09.261Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 34
+    "pass_count": 38
   },
   "baseline_red": null,
   "velocity": {

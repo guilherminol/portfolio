@@ -1,0 +1,150 @@
+/* ==========================================================================
+   tokens.css — fonte única de verdade do design system (guilhermino.dev)
+   Handoff da unidade design-tokens-handoff para a Fase 2.
+
+   Dois temas completos na mesma estrutura de variáveis:
+   - dark (padrão): bloco :root — o <html> sem data-theme cai aqui;
+   - light (opt-in): bloco [data-theme="light"] — o botão de tema alterna o
+     data-theme do <html> sem recarregar.
+
+   CSS puro, sem JS. O tailwind.config inline de cada página mapeia as cores
+   semânticas (bg, surface, border, text-1/2/3, accent) para estas variáveis —
+   a troca de tema acontece só no atributo, sem tocar em classe nenhuma.
+   Cada variável está documentada; o que não estiver aqui viraria decisão
+   solta na implementação de produção (Fase 2).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Tema dark — PADRÃO (o <html> sem data-theme cai aqui)
+   Paleta aprovada pelo dono nas rodadas visuais: base #0A0A0B, superfície
+   #121215, borda #27272A, acento Lima #a3e635.
+   -------------------------------------------------------------------------- */
+:root {
+  /* Fundo da página — a base da paleta dark aprovada */
+  --bg: #0A0A0B;
+  /* Superfície de card/painel — um passo acima do fundo */
+  --surface: #121215;
+  /* Bordas e divisórias (cards, header, dock) */
+  --border: #27272A;
+  /* Texto primário — títulos e conteúdo de destaque */
+  --text-1: #F4F4F5;
+  /* Texto secundário — corpo corrido */
+  --text-2: #A1A1AA;
+  /* Texto terciário — metadados, labels, timestamps */
+  --text-3: #71717A;
+  /* Acento Lima aprovado — badge, foco, cursor do terminal, dots */
+  --accent: #a3e635;
+  /* Acento no hover — um passo mais claro na mesma família */
+  --accent-hover: #bef264;
+  /* Glow do acento — brilho translúcido (Magic Card, dots, sombras) */
+  --accent-glow: rgba(163, 230, 53, 0.22);
+  /* Família mono — títulos, tags, métricas (JetBrains Mono + fallbacks
+     nativos; a carga otimizada next/font é da Fase 2) */
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Família sans — corpo corrido (Inter + fallbacks nativos) */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Escala de espaçamento — 8 passos: 4/8/12/16/24/32/48/64px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  /* Cor do ring de foco (:focus-visible) */
+  --focus-ring: #a3e635;
+  /* Cor da barra de progresso de scroll (#scroll-progress) */
+  --progress: #a3e635;
+  /* Cor de fundo da seleção de texto (::selection) */
+  --selection-bg: rgba(163, 230, 53, 0.25);
+  /* Cor do placeholder de input (::placeholder) */
+  --placeholder: #71717A;
+  /* Tinta do canvas do Dot Field — o canvas lê via getComputedStyle(color) */
+  --dot-ink: #d4d4d4;
+  /* Glow do Magic Card — string JS no bento (fora do alcance do Tailwind) */
+  --magic-glow: rgba(163, 230, 53, 0.35);
+  /* Traço do beam do diagrama — SVG stroke no bento (fora do Tailwind) */
+  --beam-stroke: #a3e635;
+}
+
+/* --------------------------------------------------------------------------
+   Tema light — opt-in pelo botão de tema ([data-theme="light"] no <html>)
+   Mesma estrutura do dark: equivalentes claros da paleta (#fafafa/#ffffff/
+   #e4e4e7, texto invertido em 3 níveis) e acento lime ESCURECIDO — o Lima
+   claro #a3e635 e o #65a30d (~3:1) não bastam sobre fundo claro; a família
+   desce até #4d7c0f (~4,9:1 sobre #fafafa) para passar em >= 4,5:1 no texto
+   pequeno. Fontes e escala de espaçamento repetem o dark — os dois temas
+   nascem com a mesma estrutura de variáveis.
+   -------------------------------------------------------------------------- */
+[data-theme="light"] {
+  /* Fundo da página — equivalente claro da base */
+  --bg: #fafafa;
+  /* Superfície de card/painel — branco sobre o fundo cinza-claro */
+  --surface: #ffffff;
+  /* Bordas e divisórias — equivalente claro */
+  --border: #e4e4e7;
+  /* Texto primário — invertido do dark */
+  --text-1: #18181B;
+  /* Texto secundário */
+  --text-2: #52525B;
+  /* Texto terciário */
+  --text-3: #71717A;
+  /* Acento lime escurecido (família #65a30d): #4d7c0f garante >= 4,5:1
+     sobre #fafafa para texto pequeno (4,9:1) */
+  --accent: #4d7c0f;
+  /* Acento no hover — um passo mais escuro na mesma família */
+  --accent-hover: #3f6a0a;
+  /* Glow do acento — mais contido sobre fundo claro */
+  --accent-glow: rgba(101, 163, 13, 0.18);
+  /* Família mono — igual ao dark */
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Família sans — igual ao dark */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Escala de espaçamento — igual ao dark */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  /* Ring de foco — acento escurecido */
+  --focus-ring: #4d7c0f;
+  /* Barra de progresso de scroll — acento escurecido */
+  --progress: #4d7c0f;
+  /* Seleção de texto — acento translúcido sobre claro */
+  --selection-bg: rgba(77, 124, 15, 0.18);
+  /* Placeholder de input */
+  --placeholder: #a1a1aa;
+  /* Tinta do Dot Field — escurece para ser visível sobre #fafafa */
+  --dot-ink: #3f3f46;
+  /* Glow do Magic Card — acento escurecido translúcido */
+  --magic-glow: rgba(77, 124, 15, 0.28);
+  /* Traço do beam do diagrama — acento escurecido */
+  --beam-stroke: #4d7c0f;
+}
+
+/* --------------------------------------------------------------------------
+   Camada base — consumo das cores que ficam FORA do Tailwind (um lugar só,
+   os dois temas). As classes semânticas (bg-bg, text-text-1, border-border)
+   entram com a pele das tarefas 2-3; aqui só o que utilities não alcançam.
+   -------------------------------------------------------------------------- */
+
+/* Seleção de texto pinta com o acento do tema ativo */
+::selection {
+  background: var(--selection-bg);
+}
+
+/* Placeholder de input na cor do tema ativo */
+::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+/* Ring de foco visível em qualquer elemento focável */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
