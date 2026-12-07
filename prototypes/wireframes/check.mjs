@@ -22,6 +22,7 @@
 //   node prototypes/wireframes/check.mjs --task14 → asserções da tarefa 14 (índice descreve as animações reais)
 //   node prototypes/wireframes/check.mjs --tokens → asserções da fundação de tema (unidade design-tokens-handoff)
 //   node prototypes/wireframes/check.mjs --hero-hifi → asserções do hero hi-fi nos dois temas (unidade design-tokens-handoff, tarefa 2)
+//   node prototypes/wireframes/check.mjs --spread → asserções do tema espalhado nas 17 páginas restantes (unidade design-tokens-handoff, tarefa 3)
 //   (o modo --task5 saiu de cena na tarefa 6 —
 //    o brilho por proximidade que ele avaliava foi substituído pela membrana)
 //
@@ -42,7 +43,7 @@
 //   (4) index.html linka as duas páginas do hero e todo <a href> do índice
 //       continua resolvendo para arquivo existente
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -279,7 +280,7 @@ function runTask1() {
   }
 }
 
-const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi };
+const MODES = { task1: runTask1, task2: runTask2, task3: runTask3, task4: runTask4, task6: runTask6, task7: runTask7, task8: runTask8, task9: runTask9, task10: runTask10, task11: runTask11, task12: runTask12, task13: runTask13, task14: runTask14, tokens: runTokens, "hero-hifi": runHeroHifi, spread: runSpread };
 
 // ---------------------------------------------------------------------------
 // Tarefa 2 — lote hero: páginas desktop/mobile, script comum + ?lang,
@@ -2065,6 +2066,122 @@ function runHeroHifi() {
 }
 
 // ---------------------------------------------------------------------------
+// Tarefa 3 (unidade design-tokens-handoff) — tema espalhado: a skin aprovada
+// no hero hi-fi cobre as 17 páginas restantes (16 de conteúdo + o índice),
+// tocando só em estilo (estrutura, textos e comportamento intocados).
+// Asserções, ADITIVAS — os modos e nomes anteriores não mudam:
+//   (1) a varredura de TODA a pasta acha ZERO utilities com "neutral-"
+//       (bg/text/border) em QUALQUER arquivo .html — a regra do grep único
+//       da spec: a era cinza do wireframe acabou nas 19 páginas
+//   (2) o index.html carrega tokens.css e o tailwind.config inline mapeando
+//       as cores semânticas, mas NÃO tem #theme-toggle — o catálogo recebe
+//       a pele sem o botão de tema (spec: as 18 de conteúdo é que têm)
+//   (3) o APPROVALS.md traz a linha do hero hi-fi com a decisão de tema
+//       (dark Lima #a3e635 + light lime #4d7c0f) registrada pelo dono
+// ---------------------------------------------------------------------------
+
+const NAMES_SPREAD = {
+  noNeutral:
+    "spread: zero utilities containing neutral- remain in ANY .html file in prototypes/wireframes — the gray wireframe era is over in all 19 pages",
+  index:
+    "spread: index.html links tokens.css and carries the tailwind.config mapping but carries NO #theme-toggle — the catalog gets the skin without the toggle",
+  approvals:
+    "spread: APPROVALS.md records the hero hi-fi line with the dual-theme decision (dark Lima #a3e635 + light lime #4d7c0f)",
+};
+
+function runSpread() {
+  // (1) varredura da pasta inteira: nenhum neutral- em nenhum .html
+  {
+    const problems = [];
+    let scanned = 0;
+    for (const entry of readdirSync(HERE)) {
+      if (!entry.endsWith(".html")) continue;
+      scanned += 1;
+      const html = readFileSync(join(HERE, entry), "utf8");
+      const hits = html.match(/neutral-[\w./-]+/g) ?? [];
+      if (hits.length > 0) {
+        problems.push(
+          `${entry} ainda tem ${hits.length} ocorrência(s) de utilities neutral- (${[...new Set(hits)].slice(0, 8).join(", ")})`,
+        );
+      }
+    }
+    check(
+      NAMES_SPREAD.noNeutral,
+      scanned > 0 && problems.length === 0,
+      problems.join("; ") ||
+        `nenhuma utility neutral- sobra em nenhum dos ${scanned} arquivos .html da pasta`,
+    );
+  }
+
+  // (2) índice: mecanismo do tema presente, botão de tema ausente
+  {
+    const indexPath = join(HERE, "index.html");
+    const problems = [];
+    if (!existsSync(indexPath)) {
+      problems.push("index.html não existe em prototypes/wireframes/");
+    } else {
+      const html = readFileSync(indexPath, "utf8");
+      if (!/<link\b[^>]*\bhref\s*=\s*["']tokens\.css["']/i.test(html)) {
+        problems.push('index.html não carrega tokens.css por <link href="tokens.css">');
+      }
+      if (!/tailwind\.config\s*=/.test(html)) {
+        problems.push("index.html não tem o tailwind.config inline");
+      } else {
+        const semanticColors = ["bg", "surface", "border", "text-1", "text-2", "text-3", "accent"];
+        const missing = semanticColors.filter(
+          (color) =>
+            !new RegExp(`["']?${color.replaceAll("-", "\\-")}["']?\\s*:\\s*["']var\\(--${color.replaceAll("-", "\\-")}\\)["']`).test(html),
+        );
+        if (missing.length > 0) {
+          problems.push(`index.html: o tailwind.config não mapeia para var(--...): ${missing.join(", ")}`);
+        }
+      }
+      if (/id\s*=\s*["']theme-toggle["']/.test(html)) {
+        problems.push("index.html tem o botão de tema — o catálogo fica sem o toggle (spec)");
+      }
+    }
+    check(
+      NAMES_SPREAD.index,
+      problems.length === 0,
+      problems.join("; ") ||
+        "o índice carrega tokens.css e o tailwind.config inline e fica sem #theme-toggle",
+    );
+  }
+
+  // (3) APPROVALS.md registra o hero hi-fi com a decisão de tema
+  {
+    const approvalsPath = join(HERE, "APPROVALS.md");
+    const problems = [];
+    if (!existsSync(approvalsPath)) {
+      problems.push("APPROVALS.md não existe em prototypes/wireframes/");
+    } else {
+      const md = readFileSync(approvalsPath, "utf8");
+      const line = md
+        .split("\n")
+        .find((l) => /^\|\s*Hero hi-fi\s*\|/.test(l.trim()));
+      if (!line) {
+        problems.push("APPROVALS.md não tem a linha da dobra Hero hi-fi");
+      } else {
+        if (!/#a3e635/.test(line) || !/#4d7c0f/.test(line)) {
+          problems.push(
+            "a linha do Hero hi-fi não registra a decisão de tema (dark Lima #a3e635 + light lime #4d7c0f)",
+          );
+        }
+        if (!/JetBrains Mono/.test(line) || !/Inter/.test(line)) {
+          problems.push("a linha do Hero hi-fi não registra as famílias de fonte (JetBrains Mono + Inter)");
+        }
+      }
+    }
+    check(
+      NAMES_SPREAD.approvals,
+      problems.length === 0,
+      problems.join("; ") ||
+        "APPROVALS.md traz a linha do hero hi-fi com a decisão dos dois temas e das fontes",
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Disparo + saída TAP
 // ---------------------------------------------------------------------------
 
@@ -2072,19 +2189,19 @@ const argv = process.argv.slice(2);
 let selected = null;
 if (argv.length === 0) {
   selected = Object.keys(MODES); // sem argumento: todas as suítes implementadas
-} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi")) {
+} else if (argv.length === 1 && (/^--task\d+$/.test(argv[0]) || argv[0] === "--tokens" || argv[0] === "--hero-hifi" || argv[0] === "--spread")) {
   const id = argv[0].slice(2);
   if (!Object.prototype.hasOwnProperty.call(MODES, id)) {
     console.error(
       `check.mjs: modo ${argv[0]} ainda não existe nesta suíte (modos implementados: ${Object.keys(MODES).join(", ")})`,
     );
-    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi]");
+    console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread]");
     process.exitCode = 2;
   } else {
     selected = [id];
   }
 } else {
-  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi]");
+  console.error("uso: node prototypes/wireframes/check.mjs [--task1|--task2|--task3|--task4|--task6|--task7|--task8|--task9|--task10|--task11|--task12|--task13|--task14|--tokens|--hero-hifi|--spread]");
   process.exitCode = 2;
 }
 

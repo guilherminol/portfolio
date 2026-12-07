@@ -42,7 +42,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <script src="content.js"></script>
   <style>
-    body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    body { font-family: var(--font-mono); }
     /* G4A Thinking State — três pontos pulsando na etiqueta do agente */
     @keyframes thinking-blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
     .thinking-dot { animation: thinking-blink 1.4s ease-in-out infinite; }
@@ -58,9 +58,9 @@
       transition: max-height 0.28s ease, opacity 0.22s ease;
     }
     .expand-panel.open { max-height: 180px; opacity: 1; }
-    /* B3A Animated Beam — traço cinza tracejado correndo no diagrama */
+    /* B3A Animated Beam — traço do acento tracejado correndo no diagrama (var(--beam-stroke) troca com o tema) */
     @keyframes beam-dash { to { stroke-dashoffset: -28; } }
-    .beam-line { animation: beam-dash 1.2s linear infinite; }
+    .beam-line { animation: beam-dash 1.2s linear infinite; stroke: var(--beam-stroke); }
     /* G1A Floating Dock — magnificação: no desktop o JS cresce o ícone sob o
        cursor; o :hover do CSS cobre teclado e o fallback sem mousemove */
     .dock-btn { transition: transform 0.18s ease, background-color 0.15s ease; }
@@ -74,67 +74,67 @@
     }
   </style>
 </head>
-<body class="bg-neutral-950 text-neutral-300 antialiased">
+<body class="bg-bg text-text-2 antialiased">
 
   <!-- G2A Scroll progress (default; a escolha final acontece na validação) -->
-  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-neutral-300"></div>
+  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-accent"></div>
 
   <!-- Página fixa de 1440px sobre fundo mais escuro (moldura do wireframe) -->
-  <div class="relative mx-auto min-h-screen w-[1440px] border-x border-neutral-800 bg-neutral-900">
+  <div class="relative mx-auto min-h-screen w-[1440px] border-x border-border bg-surface">
 
     <!-- G5A Header -->
-    <header class="sticky top-0 z-40 border-b border-neutral-800 bg-neutral-900/95 backdrop-blur">
+    <header class="sticky top-0 z-40 border-b border-border bg-surface backdrop-blur">
       <div class="flex h-16 items-center px-12 text-sm">
         <div class="flex-1">
-          <span data-i18n="header.brand" class="font-semibold text-neutral-100"></span>
+          <span data-i18n="header.brand" class="font-semibold text-text-1"></span>
         </div>
-        <div data-i18n="header.clock" class="flex-1 text-center text-xs text-neutral-500"></div>
+        <div data-i18n="header.clock" class="flex-1 text-center text-xs text-text-3"></div>
         <div class="flex flex-1 items-center justify-end gap-3">
           <button id="theme-toggle" type="button" aria-label="Alternar tema (dark/light)" title="Alternar tema dark/light"
-            class="rounded-md border border-neutral-700 px-2.5 py-1.5 text-xs text-neutral-200 hover:bg-neutral-800">
+            class="rounded-md border border-border px-2.5 py-1.5 text-xs text-text-2 hover:bg-bg hover:text-text-1">
             <span aria-hidden="true">◐</span>
           </button>
           <button id="lang-toggle" type="button"
-            class="rounded-md border border-neutral-700 px-3 py-1.5 text-xs text-neutral-200 hover:bg-neutral-800">
+            class="rounded-md border border-border px-3 py-1.5 text-xs text-text-2 hover:bg-bg hover:text-text-1">
             <span data-i18n="globals.langToggle"></span>
           </button>
           <kbd data-i18n="globals.cmdHint"
-            class="rounded-md border border-neutral-700 px-2 py-1 text-xs text-neutral-500"></kbd>
+            class="rounded-md border border-border px-2 py-1 text-xs text-text-3"></kbd>
         </div>
       </div>
     </header>
 
     <!-- Dobra 3 · Vitrine de Projetos (Bento Grid) -->
     <main class="mx-auto w-full max-w-6xl px-12 pb-44 pt-16">
-      <p data-i18n="bento.eyebrow" class="text-xs uppercase tracking-widest text-neutral-500"></p>
-      <h1 data-i18n="bento.title" class="mt-3 text-4xl font-bold tracking-tight text-neutral-100"></h1>
-      <p data-i18n="bento.subtitle" class="mt-4 max-w-3xl text-base leading-relaxed text-neutral-400"></p>
+      <p data-i18n="bento.eyebrow" class="text-xs uppercase tracking-widest text-text-3"></p>
+      <h1 data-i18n="bento.title" class="mt-3 text-4xl font-bold tracking-tight text-text-1"></h1>
+      <p data-i18n="bento.subtitle" class="mt-4 max-w-3xl text-base leading-relaxed font-sans text-text-2"></p>
 
       <!-- B1B Bento Grid assimétrico: destaque 4 colunas × 2 linhas + dois cards de 2 -->
       <div class="mt-12 grid grid-cols-6 grid-rows-[auto_auto] gap-5">
 
         <!-- Card destaque · SafeEntry AI — B5C tilt + B3A Animated Beam -->
         <article id="card-destaque" data-card="0"
-          class="col-span-4 row-span-2 rounded-2xl border border-neutral-700 bg-neutral-800/50 p-8">
+          class="col-span-4 row-span-2 rounded-2xl border border-border bg-surface p-8">
           <div class="card-body">
-            <p class="card-tag inline-block rounded-full border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs text-neutral-300"></p>
-            <h2 class="card-name mt-4 text-2xl font-semibold text-neutral-100"></h2>
-            <p class="card-desc mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400"></p>
+            <p class="card-tag inline-block rounded-full border border-accent bg-surface px-3 py-1 text-xs text-accent"></p>
+            <h2 class="card-name mt-4 text-2xl font-semibold text-text-1"></h2>
+            <p class="card-desc mt-3 max-w-2xl text-sm leading-relaxed text-text-2"></p>
             <div class="card-badges mt-5 flex flex-wrap gap-2"><!-- badges via JS --></div>
 
             <!-- B3A Animated Beam — Client → MCP Server → pgvector → LLM -->
             <div class="mt-8">
-              <p data-i18n="bento.beamTitle" class="text-xs uppercase tracking-widest text-neutral-500"></p>
-              <div class="relative mt-4 rounded-xl border border-neutral-800 bg-neutral-900/70 px-5 py-6">
+              <p data-i18n="bento.beamTitle" class="text-xs uppercase tracking-widest text-text-3"></p>
+              <div class="relative mt-4 rounded-xl border border-border bg-bg px-5 py-6">
                 <svg class="absolute inset-0 h-full w-full" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
                   <line x1="10" y1="40" x2="390" y2="40" class="beam-line"
-                    stroke="#525252" stroke-width="1.5" stroke-dasharray="7 7" />
+                    stroke="var(--beam-stroke)" stroke-width="1.5" stroke-dasharray="7 7" />
                 </svg>
                 <div class="relative z-10 flex items-center justify-between gap-3">
-                  <span data-i18n="bento.beam.client" class="rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-xs text-neutral-200"></span>
-                  <span data-i18n="bento.beam.server" class="rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-xs text-neutral-200"></span>
-                  <span data-i18n="bento.beam.vector" class="rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-xs text-neutral-200"></span>
-                  <span data-i18n="bento.beam.llm" class="rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-xs text-neutral-200"></span>
+                  <span data-i18n="bento.beam.client" class="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text-2"></span>
+                  <span data-i18n="bento.beam.server" class="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text-2"></span>
+                  <span data-i18n="bento.beam.vector" class="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text-2"></span>
+                  <span data-i18n="bento.beam.llm" class="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text-2"></span>
                 </div>
               </div>
             </div>
@@ -144,12 +144,12 @@
 
         <!-- Card · Infraestrutura MCP — B2A Magic Card -->
         <article id="card-mcp" data-card="1"
-          class="magic-card col-span-2 relative overflow-hidden rounded-2xl border border-neutral-700 bg-neutral-800/50 p-6">
+          class="magic-card col-span-2 relative overflow-hidden rounded-2xl border border-border bg-surface p-6">
           <div class="card-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
           <div class="relative">
-            <p class="card-tag inline-block rounded-full border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs text-neutral-300"></p>
-            <h2 class="card-name mt-4 text-lg font-semibold text-neutral-100"></h2>
-            <p class="card-desc mt-3 text-sm leading-relaxed text-neutral-400"></p>
+            <p class="card-tag inline-block rounded-full border border-accent bg-surface px-3 py-1 text-xs text-accent"></p>
+            <h2 class="card-name mt-4 text-lg font-semibold text-text-1"></h2>
+            <p class="card-desc mt-3 text-sm leading-relaxed text-text-2"></p>
             <div class="card-badges mt-4 flex flex-wrap gap-2"><!-- badges via JS --></div>
           </div>
           <div class="adr mt-5 relative"><!-- B4A via JS --></div>
@@ -157,12 +157,12 @@
 
         <!-- Card · AgendaFacilitada.com — B2A Magic Card -->
         <article id="card-agenda" data-card="2"
-          class="magic-card col-span-2 relative overflow-hidden rounded-2xl border border-neutral-700 bg-neutral-800/50 p-6">
+          class="magic-card col-span-2 relative overflow-hidden rounded-2xl border border-border bg-surface p-6">
           <div class="card-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
           <div class="relative">
-            <p class="card-tag inline-block rounded-full border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs text-neutral-300"></p>
-            <h2 class="card-name mt-4 text-lg font-semibold text-neutral-100"></h2>
-            <p class="card-desc mt-3 text-sm leading-relaxed text-neutral-400"></p>
+            <p class="card-tag inline-block rounded-full border border-accent bg-surface px-3 py-1 text-xs text-accent"></p>
+            <h2 class="card-name mt-4 text-lg font-semibold text-text-1"></h2>
+            <p class="card-desc mt-3 text-sm leading-relaxed text-text-2"></p>
             <div class="card-badges mt-4 flex flex-wrap gap-2"><!-- badges via JS --></div>
           </div>
           <div class="adr mt-5 relative"><!-- B4A via JS --></div>
@@ -171,38 +171,38 @@
       </div>
     </main>
 
-    <!-- G1A Floating Dock — ícones como placeholders cinza (rótulos via aria-label) -->
+    <!-- G1A Floating Dock — ícones como placeholders (rótulos via aria-label) -->
     <nav aria-label="dock"
-      class="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-neutral-700 bg-neutral-900/90 px-4 py-3">
+      class="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3">
       <button type="button" data-i18n-aria="globals.dock.github"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.linkedin"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.email"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.cv"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.chat"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
     </nav>
 
     <!-- G3A Following Pointer + G4A Thinking State — a etiqueta do agente segue o cursor -->
     <div id="agent-tag" data-follow="cursor"
-      class="pointer-events-none fixed left-0 top-0 z-[55] hidden items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-3.5 py-1.5 text-xs text-neutral-400">
+      class="pointer-events-none fixed left-0 top-0 z-[55] hidden items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs text-text-2">
       <span class="flex gap-1" aria-hidden="true">
-        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
-        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
-        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
       </span>
       <span data-i18n="globals.buildingContext"></span>
     </div>
@@ -261,7 +261,7 @@
           badges.textContent = "";
           card.badges.forEach(function (badge) {
             var span = document.createElement("span");
-            span.className = "rounded-md border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs text-neutral-300";
+            span.className = "rounded-md border border-accent bg-surface px-2.5 py-1 text-xs text-accent";
             span.textContent = badge[lang];
             badges.appendChild(span);
           });
@@ -270,7 +270,7 @@
           adr.textContent = "";
           var btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "flex w-full items-center justify-between gap-3 rounded-lg border border-neutral-800 bg-neutral-900/60 px-4 py-2.5 text-xs text-neutral-300 hover:bg-neutral-800";
+          btn.className = "flex w-full items-center justify-between gap-3 rounded-lg border border-border bg-bg px-4 py-2.5 text-xs text-text-2 hover:bg-surface";
           btn.setAttribute("aria-expanded", "false");
           var label = document.createElement("span");
           label.textContent = content.whyTitle[lang];
@@ -283,7 +283,7 @@
           var panel = document.createElement("div");
           panel.className = "expand-panel";
           var inner = document.createElement("p");
-          inner.className = "mt-2 rounded-lg border border-dashed border-neutral-700 bg-neutral-900/40 p-4 text-xs leading-relaxed text-neutral-400";
+          inner.className = "mt-2 rounded-lg border border-dashed border-border bg-bg p-4 text-xs leading-relaxed text-text-2";
           panel.appendChild(inner);
 
           btn.addEventListener("click", function () {
@@ -298,7 +298,7 @@
         });
       }
 
-      // B2A Magic Card — brilho radial cinza seguindo o mouse (plain JS)
+      // B2A Magic Card — brilho radial do acento seguindo o mouse (plain JS; var(--magic-glow) troca com o tema)
       function startMagicCards() {
         if (reduceMotion) return;
         document.querySelectorAll(".magic-card").forEach(function (card) {
@@ -308,7 +308,7 @@
             var x = e.clientX - rect.left;
             var y = e.clientY - rect.top;
             glow.style.background =
-              "radial-gradient(320px circle at " + x + "px " + y + "px, rgba(212, 212, 212, 0.12), transparent 70%)";
+              "radial-gradient(320px circle at " + x + "px " + y + "px, var(--magic-glow), transparent 70%)";
           }, { passive: true });
           card.addEventListener("mouseleave", function () {
             glow.style.background = "";

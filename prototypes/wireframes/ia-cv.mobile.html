@@ -40,7 +40,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <script src="content.js"></script>
   <style>
-    body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    body { font-family: var(--font-mono); }
     /* G4A Thinking State — três pontos pulsando na etiqueta do agente */
     @keyframes thinking-blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
     .thinking-dot { animation: thinking-blink 1.4s ease-in-out infinite; }
@@ -56,113 +56,113 @@
     }
   </style>
 </head>
-<body class="bg-neutral-950 text-neutral-300 antialiased">
+<body class="bg-bg text-text-2 antialiased">
 
   <!-- G2A Scroll progress (default; a escolha final acontece na validação) -->
-  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-neutral-300"></div>
+  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-accent"></div>
 
   <!-- Página fixa de 390px sobre fundo mais escuro (moldura do wireframe) -->
-  <div class="relative mx-auto min-h-screen w-[390px] border-x border-neutral-800 bg-neutral-900">
+  <div class="relative mx-auto min-h-screen w-[390px] border-x border-border bg-surface">
 
     <!-- G5A Header — em 390px o relógio desce para uma linha própria -->
-    <header class="sticky top-0 z-40 border-b border-neutral-800 bg-neutral-900/95 backdrop-blur">
+    <header class="sticky top-0 z-40 border-b border-border bg-surface backdrop-blur">
       <div class="flex h-14 items-center justify-between px-5 text-sm">
-        <span data-i18n="header.brand" class="font-semibold text-neutral-100"></span>
+        <span data-i18n="header.brand" class="font-semibold text-text-1"></span>
         <div class="flex items-center gap-2.5">
           <button id="theme-toggle" type="button" aria-label="Alternar tema (dark/light)" title="Alternar tema dark/light"
-            class="rounded-md border border-neutral-700 px-2.5 py-1.5 text-xs text-neutral-200 hover:bg-neutral-800">
+            class="rounded-md border border-border px-2.5 py-1.5 text-xs text-text-2 hover:bg-bg hover:text-text-1">
             <span aria-hidden="true">◐</span>
           </button>
           <button id="lang-toggle" type="button"
-            class="rounded-md border border-neutral-700 px-2.5 py-1 text-xs text-neutral-200 hover:bg-neutral-800">
+            class="rounded-md border border-border px-2.5 py-1 text-xs text-text-2 hover:bg-bg hover:text-text-1">
             <span data-i18n="globals.langToggle"></span>
           </button>
           <kbd data-i18n="globals.cmdHint"
-            class="rounded-md border border-neutral-700 px-1.5 py-0.5 text-xs text-neutral-500"></kbd>
+            class="rounded-md border border-border px-1.5 py-0.5 text-xs text-text-3"></kbd>
         </div>
       </div>
-      <div data-i18n="header.clock" class="border-t border-neutral-800 py-1.5 text-center text-[10px] text-neutral-500"></div>
+      <div data-i18n="header.clock" class="border-t border-border py-1.5 text-center text-[10px] text-text-3"></div>
     </header>
 
     <!-- Dobra 6 · Assistente IA + Gerador de CV — placeholder estrutural -->
     <main class="px-5 pb-36 pt-10">
-      <p data-i18n="ia-cv.eyebrow" class="text-xs uppercase tracking-widest text-neutral-500"></p>
-      <h1 data-i18n="ia-cv.title" class="mt-3 text-3xl font-bold tracking-tight text-neutral-100"></h1>
+      <p data-i18n="ia-cv.eyebrow" class="text-xs uppercase tracking-widest text-text-3"></p>
+      <h1 data-i18n="ia-cv.title" class="mt-3 text-3xl font-bold tracking-tight text-text-1"></h1>
       <p data-i18n="ia-cv.phaseNote"
-        class="mt-4 inline-flex items-center gap-2 rounded-full border border-dashed border-neutral-600 bg-neutral-800/40 px-3.5 py-1.5 text-xs text-neutral-400"></p>
+        class="mt-4 inline-flex items-center gap-2 rounded-full border border-dashed border-accent bg-surface px-3.5 py-1.5 text-xs text-accent"></p>
 
       <div class="mt-8 flex flex-col gap-6">
 
         <!-- G3A + G4A no mobile: sem cursor, a etiqueta fica estática -->
         <span id="agent-tag" data-follow="static"
-          class="inline-flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-3.5 py-1.5 text-xs text-neutral-400">
+          class="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs text-text-2">
           <span class="flex gap-1" aria-hidden="true">
-            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
-            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
-            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
+            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
+            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
           </span>
           <span data-i18n="globals.buildingContext"></span>
         </span>
 
         <!-- Bloco 1 · Pergunte sobre mim (chat placeholder) -->
-        <section class="rounded-2xl border border-dashed border-neutral-700 bg-neutral-800/30 p-6">
-          <h2 data-i18n="ia-cv.chatTitle" class="text-base font-semibold text-neutral-100"></h2>
+        <section class="rounded-2xl border border-dashed border-border bg-surface p-6">
+          <h2 data-i18n="ia-cv.chatTitle" class="text-base font-semibold text-text-1"></h2>
           <p data-i18n="ia-cv.chatAreaNote"
-            class="mt-4 rounded-lg border border-dashed border-neutral-700 p-3 text-center text-xs text-neutral-600"></p>
+            class="mt-4 rounded-lg border border-dashed border-border p-3 text-center text-xs text-text-3"></p>
           <div class="mt-4 space-y-3" aria-hidden="true">
-            <div class="h-12 rounded-lg border border-dashed border-neutral-700"></div>
-            <div class="ml-auto h-10 w-2/3 rounded-lg border border-dashed border-neutral-700"></div>
+            <div class="h-12 rounded-lg border border-dashed border-border"></div>
+            <div class="ml-auto h-10 w-2/3 rounded-lg border border-dashed border-border"></div>
           </div>
           <div id="chips" class="mt-5 flex flex-wrap gap-2"><!-- chips via JS --></div>
           <div class="mt-5 flex gap-2">
             <input type="text" data-i18n-placeholder="ia-cv.inputPlaceholder"
-              class="flex-1 rounded-lg border border-neutral-700 bg-neutral-900 px-3.5 py-2.5 text-sm text-neutral-200 placeholder-neutral-600" />
+              class="flex-1 rounded-lg border border-border bg-bg px-3.5 py-2.5 text-sm text-text-1 placeholder-text-3" />
             <button type="button" data-i18n="ia-cv.sendLabel"
-              class="rounded-lg border border-neutral-600 px-4 py-2.5 text-sm text-neutral-300 hover:bg-neutral-800"></button>
+              class="rounded-lg border border-border px-4 py-2.5 text-sm text-text-2 hover:bg-bg hover:text-text-1"></button>
           </div>
         </section>
 
         <!-- Bloco 2 · Gerador de CV (placeholder) -->
-        <section class="rounded-2xl border border-dashed border-neutral-700 bg-neutral-800/30 p-6">
-          <h2 data-i18n="ia-cv.cvTitle" class="text-base font-semibold text-neutral-100"></h2>
+        <section class="rounded-2xl border border-dashed border-border bg-surface p-6">
+          <h2 data-i18n="ia-cv.cvTitle" class="text-base font-semibold text-text-1"></h2>
           <label data-i18n="ia-cv.jdLabel" for="jd-input"
-            class="mt-4 block text-xs uppercase tracking-widest text-neutral-500"></label>
+            class="mt-4 block text-xs uppercase tracking-widest text-text-3"></label>
           <textarea id="jd-input" rows="4" data-i18n-placeholder="ia-cv.jdPlaceholder"
-            class="mt-2 w-full rounded-lg border border-neutral-700 bg-neutral-900 p-3.5 text-sm text-neutral-200 placeholder-neutral-600"></textarea>
+            class="mt-2 w-full rounded-lg border border-border bg-bg p-3.5 text-sm text-text-1 placeholder-text-3"></textarea>
           <button type="button" data-i18n="ia-cv.generateButton"
-            class="mt-3 rounded-lg border border-neutral-600 px-4 py-2.5 text-sm text-neutral-200 hover:bg-neutral-800"></button>
-          <p data-i18n="ia-cv.previewTitle" class="mt-5 text-xs uppercase tracking-widest text-neutral-500"></p>
+            class="mt-3 rounded-lg border border-border px-4 py-2.5 text-sm text-text-2 hover:bg-bg hover:text-text-1"></button>
+          <p data-i18n="ia-cv.previewTitle" class="mt-5 text-xs uppercase tracking-widest text-text-3"></p>
           <p data-i18n="ia-cv.previewNote"
-            class="mt-2 flex h-28 items-center justify-center rounded-lg border border-dashed border-neutral-700 p-4 text-center text-xs text-neutral-600"></p>
+            class="mt-2 flex h-28 items-center justify-center rounded-lg border border-dashed border-border p-4 text-center text-xs text-text-3"></p>
           <button type="button" data-i18n="ia-cv.downloadButton"
-            class="mt-3 rounded-lg border border-neutral-600 px-4 py-2.5 text-sm text-neutral-300 hover:bg-neutral-800"></button>
+            class="mt-3 rounded-lg border border-border px-4 py-2.5 text-sm text-text-2 hover:bg-bg hover:text-text-1"></button>
         </section>
 
       </div>
     </main>
 
-    <!-- G1A Floating Dock — ícones como placeholders cinza (rótulos via aria-label) -->
+    <!-- G1A Floating Dock — ícones como placeholders (rótulos via aria-label) -->
     <nav aria-label="dock"
-      class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-neutral-700 bg-neutral-900/90 px-3 py-2.5">
+      class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-border bg-surface px-3 py-2.5">
       <button type="button" data-i18n-aria="globals.dock.github"
-        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-4 w-4 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.linkedin"
-        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-4 w-4 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.email"
-        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-4 w-4 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.cv"
-        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-4 w-4 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.chat"
-        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-4 w-4 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
     </nav>
 
@@ -218,7 +218,7 @@
           var span = document.createElement("button");
           span.type = "button";
           span.disabled = true;
-          span.className = "cursor-not-allowed rounded-full border border-dashed border-neutral-700 px-3 py-1.5 text-xs text-neutral-500";
+          span.className = "cursor-not-allowed rounded-full border border-dashed border-border px-3 py-1.5 text-xs text-text-3";
           span.textContent = chip[lang];
           host.appendChild(span);
         });

@@ -1,9 +1,9 @@
 {
   "contract": "1.0.0",
-  "updated_at": "2026-12-07T18:56:43.526Z",
+  "updated_at": "2026-12-07T19:47:09.982Z",
   "position": {
     "unit": "design-tokens-handoff",
-    "task": 2,
+    "task": 3,
     "status": "executing",
     "base": "d88884625b221245d9267007a68d5fd62474f81b"
   },
@@ -55,7 +55,7 @@
         "recorded_at": "2026-12-07T15:34:15-03:00"
       },
       "tasks_total": 3,
-      "tasks_done": 2,
+      "tasks_done": 3,
       "tasks_exempt": 0,
       "commit_messages": [
         "feat(design-tokens-handoff): tokens.css and theme-aware scaffolding",
@@ -160,13 +160,19 @@
       "title": "Hero hi-fi nos dois temas — as duas páginas do hero trocam o cinza do wireframe pela skin semântica de tokens.css (acento Lima no badge/título/CTA/progresso, tinta do Dot Field por tema, fontes do token)",
       "commit_message": "feat(design-tokens-handoff): hero hi-fi in both themes",
       "gate": "GREEN"
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Tema espalhado nas 17 páginas restantes — skin semântica do hero hi-fi (zero neutral- na pasta), acento Lima em badges/links/tags/chips/prompt/cursor/progresso, beam stroke e Magic Card glow consumindo var(--beam-stroke)/var(--magic-glow), índice com pele e sem o toggle",
+      "commit_message": "feat(design-tokens-handoff): theme applied to remaining pages",
+      "gate": "GREEN"
     }
   ],
   "gate": {
-    "last_run": "2026-12-07T18:55:54.476Z",
+    "last_run": "2026-12-07T19:46:26.156Z",
     "verdict": "GREEN",
     "command": "node prototypes/wireframes/check.mjs",
-    "pass_count": 42
+    "pass_count": 45
   },
   "baseline_red": null,
   "velocity": {

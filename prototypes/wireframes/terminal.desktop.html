@@ -41,7 +41,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <script src="content.js"></script>
   <style>
-    body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    body { font-family: var(--font-mono); }
     /* G4A Thinking State — três pontos pulsando na etiqueta do agente */
     @keyframes thinking-blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
     .thinking-dot { animation: thinking-blink 1.4s ease-in-out infinite; }
@@ -61,41 +61,41 @@
     }
   </style>
 </head>
-<body class="bg-neutral-950 text-neutral-300 antialiased">
+<body class="bg-bg text-text-2 antialiased">
 
   <!-- G2A Scroll progress (default; a escolha final acontece na validação) -->
-  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-neutral-300"></div>
+  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-accent"></div>
 
   <!-- Página fixa de 1440px sobre fundo mais escuro (moldura do wireframe) -->
-  <div class="relative mx-auto min-h-screen w-[1440px] border-x border-neutral-800 bg-neutral-900">
+  <div class="relative mx-auto min-h-screen w-[1440px] border-x border-border bg-surface">
 
     <!-- G5A Header -->
-    <header class="sticky top-0 z-40 border-b border-neutral-800 bg-neutral-900/95 backdrop-blur">
+    <header class="sticky top-0 z-40 border-b border-border bg-surface backdrop-blur">
       <div class="flex h-16 items-center px-12 text-sm">
         <div class="flex-1">
-          <span data-i18n="header.brand" class="font-semibold text-neutral-100"></span>
+          <span data-i18n="header.brand" class="font-semibold text-text-1"></span>
         </div>
-        <div data-i18n="header.clock" class="flex-1 text-center text-xs text-neutral-500"></div>
+        <div data-i18n="header.clock" class="flex-1 text-center text-xs text-text-3"></div>
         <div class="flex flex-1 items-center justify-end gap-3">
           <button id="theme-toggle" type="button" aria-label="Alternar tema (dark/light)" title="Alternar tema dark/light"
-            class="rounded-md border border-neutral-700 px-2.5 py-1.5 text-xs text-neutral-200 hover:bg-neutral-800">
+            class="rounded-md border border-border px-2.5 py-1.5 text-xs text-text-2 hover:bg-bg hover:text-text-1">
             <span aria-hidden="true">◐</span>
           </button>
           <button id="lang-toggle" type="button"
-            class="rounded-md border border-neutral-700 px-3 py-1.5 text-xs text-neutral-200 hover:bg-neutral-800">
+            class="rounded-md border border-border px-3 py-1.5 text-xs text-text-2 hover:bg-bg hover:text-text-1">
             <span data-i18n="globals.langToggle"></span>
           </button>
           <kbd data-i18n="globals.cmdHint"
-            class="rounded-md border border-neutral-700 px-2 py-1 text-xs text-neutral-500"></kbd>
+            class="rounded-md border border-border px-2 py-1 text-xs text-text-3"></kbd>
         </div>
       </div>
     </header>
 
     <!-- Dobra 5 · Mini Terminal -->
     <main class="mx-auto w-full max-w-4xl px-12 pb-44 pt-16">
-      <p data-i18n="terminal.eyebrow" class="text-xs uppercase tracking-widest text-neutral-500"></p>
-      <h1 data-i18n="terminal.title" class="mt-3 text-4xl font-bold tracking-tight text-neutral-100"></h1>
-      <p data-i18n="terminal.subtitle" class="mt-4 max-w-3xl text-base leading-relaxed text-neutral-400"></p>
+      <p data-i18n="terminal.eyebrow" class="text-xs uppercase tracking-widest text-text-3"></p>
+      <h1 data-i18n="terminal.title" class="mt-3 text-4xl font-bold tracking-tight text-text-1"></h1>
+      <p data-i18n="terminal.subtitle" class="mt-4 max-w-3xl text-base leading-relaxed font-sans text-text-2"></p>
 
       <!-- M2A Tags — comandos clicáveis acima da janela -->
       <div id="tags" class="mt-10 flex flex-wrap gap-2.5" role="group" aria-label="commands">
@@ -103,49 +103,49 @@
       </div>
 
       <!-- M1B Terminal — janela com chrome estilo macOS -->
-      <div class="mt-6 overflow-hidden rounded-xl border border-neutral-700 bg-neutral-950 shadow-2xl shadow-neutral-950/60">
-        <div class="flex items-center gap-2 border-b border-neutral-800 bg-neutral-900 px-4 py-3">
-          <span class="h-3 w-3 rounded-full bg-neutral-600" aria-hidden="true"></span>
-          <span class="h-3 w-3 rounded-full bg-neutral-600" aria-hidden="true"></span>
-          <span class="h-3 w-3 rounded-full bg-neutral-600" aria-hidden="true"></span>
-          <span data-i18n="terminal.windowTitle" class="ml-3 text-xs text-neutral-500"></span>
+      <div class="mt-6 overflow-hidden rounded-xl border border-border bg-bg shadow-2xl shadow-black/60">
+        <div class="flex items-center gap-2 border-b border-border bg-surface px-4 py-3">
+          <span class="h-3 w-3 rounded-full bg-text-3" aria-hidden="true"></span>
+          <span class="h-3 w-3 rounded-full bg-text-3" aria-hidden="true"></span>
+          <span class="h-3 w-3 rounded-full bg-text-3" aria-hidden="true"></span>
+          <span data-i18n="terminal.windowTitle" class="ml-3 text-xs text-text-3"></span>
         </div>
-        <div id="terminal-body" class="max-h-[420px] min-h-[340px] overflow-y-auto whitespace-pre-wrap p-5 text-sm leading-relaxed text-neutral-300"></div>
+        <div id="terminal-body" class="max-h-[420px] min-h-[340px] overflow-y-auto whitespace-pre-wrap p-5 text-sm leading-relaxed text-text-2"></div>
       </div>
     </main>
 
-    <!-- G1A Floating Dock — ícones como placeholders cinza (rótulos via aria-label) -->
+    <!-- G1A Floating Dock — ícones como placeholders (rótulos via aria-label) -->
     <nav aria-label="dock"
-      class="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-neutral-700 bg-neutral-900/90 px-4 py-3">
+      class="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3">
       <button type="button" data-i18n-aria="globals.dock.github"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.linkedin"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.email"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.cv"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.chat"
-        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-5 w-5 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-5 w-5 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
     </nav>
 
     <!-- G3A Following Pointer + G4A Thinking State — a etiqueta do agente segue o cursor -->
     <div id="agent-tag" data-follow="cursor"
-      class="pointer-events-none fixed left-0 top-0 z-[55] hidden items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-3.5 py-1.5 text-xs text-neutral-400">
+      class="pointer-events-none fixed left-0 top-0 z-[55] hidden items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs text-text-2">
       <span class="flex gap-1" aria-hidden="true">
-        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
-        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
-        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
+        <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
       </span>
       <span data-i18n="globals.buildingContext"></span>
     </div>
@@ -194,7 +194,7 @@
       function ensureCursor() {
         if (cursor) cursor.remove();
         cursor = document.createElement("span");
-        cursor.className = "terminal-cursor inline-block h-[1em] w-[9px] translate-y-[2px] bg-neutral-300";
+        cursor.className = "terminal-cursor inline-block h-[1em] w-[9px] translate-y-[2px] bg-accent";
         cursor.setAttribute("aria-hidden", "true");
         body.appendChild(cursor);
         body.scrollTop = body.scrollHeight;
@@ -203,13 +203,13 @@
       function printBlock(command, output) {
         var line = document.createElement("div");
         var prompt = document.createElement("span");
-        prompt.className = "text-neutral-100";
+        prompt.className = "text-accent";
         prompt.textContent = "> " + command;
         line.appendChild(prompt);
         body.appendChild(line);
         if (output) {
           var out = document.createElement("div");
-          out.className = "text-neutral-500";
+          out.className = "text-text-3";
           out.textContent = output;
           body.appendChild(out);
         }
@@ -233,7 +233,7 @@
         commands.forEach(function (entry) {
           var chip = document.createElement("button");
           chip.type = "button";
-          chip.className = "rounded-full border border-neutral-700 bg-neutral-800 px-4 py-1.5 text-xs text-neutral-200 hover:bg-neutral-700";
+          chip.className = "rounded-full border border-accent bg-surface px-4 py-1.5 text-xs text-accent hover:bg-bg";
           chip.textContent = entry.cmd[lang];
           chip.addEventListener("click", function () {
             printBlock(entry.cmd[lang], entry.output[lang]);

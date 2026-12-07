@@ -39,7 +39,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <script src="content.js"></script>
   <style>
-    body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    body { font-family: var(--font-mono); }
     /* G4A Thinking State — três pontos pulsando na etiqueta do agente */
     @keyframes thinking-blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
     .thinking-dot { animation: thinking-blink 1.4s ease-in-out infinite; }
@@ -64,88 +64,88 @@
     }
   </style>
 </head>
-<body class="bg-neutral-950 text-neutral-300 antialiased">
+<body class="bg-bg text-text-2 antialiased">
 
   <!-- G2A Scroll progress (default; a escolha final acontece na validação) -->
-  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-neutral-300"></div>
+  <div id="scroll-progress" class="fixed left-0 top-0 z-[60] h-[3px] w-0 bg-accent"></div>
 
   <!-- Página fixa de 390px sobre fundo mais escuro (moldura do wireframe) -->
-  <div class="relative mx-auto min-h-screen w-[390px] border-x border-neutral-800 bg-neutral-900">
+  <div class="relative mx-auto min-h-screen w-[390px] border-x border-border bg-surface">
 
     <!-- G5A Header — em 390px o relógio desce para uma linha própria -->
-    <header class="sticky top-0 z-40 border-b border-neutral-800 bg-neutral-900/95 backdrop-blur">
+    <header class="sticky top-0 z-40 border-b border-border bg-surface backdrop-blur">
       <div class="flex h-14 items-center justify-between px-5 text-sm">
-        <span data-i18n="header.brand" class="font-semibold text-neutral-100"></span>
+        <span data-i18n="header.brand" class="font-semibold text-text-1"></span>
         <div class="flex items-center gap-2.5">
           <button id="theme-toggle" type="button" aria-label="Alternar tema (dark/light)" title="Alternar tema dark/light"
-            class="rounded-md border border-neutral-700 px-2.5 py-1.5 text-xs text-neutral-200 hover:bg-neutral-800">
+            class="rounded-md border border-border px-2.5 py-1.5 text-xs text-text-2 hover:bg-bg hover:text-text-1">
             <span aria-hidden="true">◐</span>
           </button>
           <button id="lang-toggle" type="button"
-            class="rounded-md border border-neutral-700 px-2.5 py-1 text-xs text-neutral-200 hover:bg-neutral-800">
+            class="rounded-md border border-border px-2.5 py-1 text-xs text-text-2 hover:bg-bg hover:text-text-1">
             <span data-i18n="globals.langToggle"></span>
           </button>
           <kbd data-i18n="globals.cmdHint"
-            class="rounded-md border border-neutral-700 px-1.5 py-0.5 text-xs text-neutral-500"></kbd>
+            class="rounded-md border border-border px-1.5 py-0.5 text-xs text-text-3"></kbd>
         </div>
       </div>
-      <div data-i18n="header.clock" class="border-t border-neutral-800 py-1.5 text-center text-[10px] text-neutral-500"></div>
+      <div data-i18n="header.clock" class="border-t border-border py-1.5 text-center text-[10px] text-text-3"></div>
     </header>
 
     <!-- Dobra 2 · Trajetória -->
     <main class="px-5 pb-36 pt-10">
       <section aria-labelledby="trajetoria-title">
-        <p data-i18n="trajetoria.eyebrow" class="text-xs uppercase tracking-widest text-neutral-500"></p>
+        <p data-i18n="trajetoria.eyebrow" class="text-xs uppercase tracking-widest text-text-3"></p>
         <h1 id="trajetoria-title" data-i18n="trajetoria.title"
-          class="mt-3 text-3xl font-bold tracking-tight text-neutral-100"></h1>
-        <p data-i18n="trajetoria.subtitle" class="mt-4 text-sm leading-relaxed text-neutral-400"></p>
+          class="mt-3 text-3xl font-bold tracking-tight text-text-1"></h1>
+        <p data-i18n="trajetoria.subtitle" class="mt-4 text-sm leading-relaxed text-text-2"></p>
 
         <!-- T2A Number Ticker — empilhado no mobile -->
-        <h2 data-i18n="trajetoria.metricsTitle" class="mt-10 text-xs uppercase tracking-widest text-neutral-500"></h2>
-        <div id="metricas" class="mt-4 grid grid-cols-1 gap-5 rounded-xl border border-neutral-800 p-6">
+        <h2 data-i18n="trajetoria.metricsTitle" class="mt-10 text-xs uppercase tracking-widest text-text-3"></h2>
+        <div id="metricas" class="mt-4 grid grid-cols-1 gap-5 rounded-xl border border-border p-6">
           <!-- itens construídos pelo script a partir de trajetoria.metrics -->
         </div>
 
         <!-- G3A + G4A no mobile: sem cursor, a etiqueta fica estática -->
         <span id="agent-tag" data-follow="static"
-          class="mt-8 inline-flex items-center gap-2 rounded-full border border-neutral-700 bg-neutral-900 px-3.5 py-1.5 text-xs text-neutral-400">
+          class="mt-8 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs text-text-2">
           <span class="flex gap-1" aria-hidden="true">
-            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
-            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
-            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-neutral-300"></span>
+            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
+            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
+            <span class="thinking-dot h-1.5 w-1.5 rounded-full bg-text-2"></span>
           </span>
           <span data-i18n="globals.buildingContext"></span>
         </span>
 
         <!-- T1B Timeline — linha vertical com badges de data -->
-        <ol id="timeline" class="ml-3 mt-10 space-y-10 border-l border-neutral-700">
+        <ol id="timeline" class="ml-3 mt-10 space-y-10 border-l border-border">
           <!-- marcos construídos pelo script a partir de trajetoria.marcos -->
         </ol>
       </section>
     </main>
 
-    <!-- G1A Floating Dock — ícones como placeholders cinza (rótulos via aria-label) -->
+    <!-- G1A Floating Dock — ícones como placeholders (rótulos via aria-label) -->
     <nav aria-label="dock"
-      class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-neutral-700 bg-neutral-900/90 px-3 py-2.5">
+      class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-border bg-surface px-3 py-2.5">
       <button type="button" data-i18n-aria="globals.dock.github"
-        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-4 w-4 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.linkedin"
-        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-4 w-4 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.email"
-        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-4 w-4 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.cv"
-        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-4 w-4 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
       <button type="button" data-i18n-aria="globals.dock.chat"
-        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-700">
-        <span class="h-4 w-4 rounded-sm bg-neutral-500" aria-hidden="true"></span>
+        class="dock-btn flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-bg hover:bg-surface">
+        <span class="h-4 w-4 rounded-sm bg-text-3" aria-hidden="true"></span>
       </button>
     </nav>
 
@@ -212,7 +212,7 @@
         metrics.forEach(function (metric) {
           var wrap = document.createElement("div");
           var value = document.createElement("p");
-          value.className = "text-4xl font-bold tracking-tight text-neutral-100";
+          value.className = "text-4xl font-bold tracking-tight text-text-1";
           var ticker = document.createElement("span");
           ticker.className = "ticker";
           ticker.setAttribute("data-target", String(metric.value));
@@ -220,7 +220,7 @@
           ticker.textContent = reduceMotion ? String(metric.value) + (metric.suffix || "") : "0";
           value.appendChild(ticker);
           var label = document.createElement("p");
-          label.className = "mt-1 text-sm text-neutral-400";
+          label.className = "mt-1 text-sm text-text-2";
           label.textContent = metric.label[lang];
           wrap.appendChild(value);
           wrap.appendChild(label);
@@ -249,41 +249,41 @@
           li.className = "relative pl-8";
 
           var dot = document.createElement("span");
-          dot.className = "absolute -left-[9px] top-1.5 h-4 w-4 rounded-full border-2 border-neutral-600 bg-neutral-900";
+          dot.className = "absolute -left-[9px] top-1.5 h-4 w-4 rounded-full border-2 border-accent bg-surface";
           dot.setAttribute("aria-hidden", "true");
 
           var badge = document.createElement("span");
-          badge.className = "inline-block rounded-full border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs text-neutral-300";
+          badge.className = "inline-block rounded-full border border-accent bg-surface px-3 py-1 text-xs text-accent";
           badge.textContent = marco.period[lang];
 
           var role = document.createElement("h3");
-          role.className = "mt-3 text-base font-semibold text-neutral-100";
+          role.className = "mt-3 text-base font-semibold text-text-1";
           role.textContent = marco.role[lang];
 
           var summary = document.createElement("p");
-          summary.className = "mt-2 text-sm leading-relaxed text-neutral-400";
+          summary.className = "mt-2 text-sm leading-relaxed text-text-2";
           summary.textContent = marco.summary[lang];
 
           var btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "mt-3 text-xs text-neutral-300 underline decoration-neutral-600 underline-offset-4 hover:decoration-neutral-300";
+          btn.className = "mt-3 text-xs text-accent underline decoration-text-3 underline-offset-4 hover:decoration-accent";
           btn.setAttribute("aria-expanded", "false");
           btn.textContent = content.showMore[lang];
 
           var panel = document.createElement("div");
           panel.className = "expand-panel";
           var inner = document.createElement("div");
-          inner.className = "mt-3 rounded-lg border border-neutral-800 bg-neutral-800/40 p-4 text-sm text-neutral-400";
+          inner.className = "mt-3 rounded-lg border border-border bg-bg p-4 text-sm text-text-2";
           var stackLine = document.createElement("p");
           var stackKey = document.createElement("span");
-          stackKey.className = "text-neutral-500";
+          stackKey.className = "text-text-3";
           stackKey.textContent = content.stackLabel[lang] + ": ";
           stackLine.appendChild(stackKey);
           stackLine.appendChild(document.createTextNode(marco.stack[lang]));
           var leadLine = document.createElement("p");
           leadLine.className = "mt-1";
           var leadKey = document.createElement("span");
-          leadKey.className = "text-neutral-500";
+          leadKey.className = "text-text-3";
           leadKey.textContent = content.leadershipLabel[lang] + ": ";
           leadLine.appendChild(leadKey);
           leadLine.appendChild(document.createTextNode(marco.leadership[lang]));

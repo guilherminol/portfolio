@@ -7,3 +7,4 @@ A linha de estilo entra quando a passada hi-fi condicional acontecer para a dobr
 | Dobra | Data | Decisão |
 |---|---|---|
 | Hero | 2026-12-06 | Aprovado ("boa, agora sim") — Dot Field membrana validado contra demo Kokonut |
+| Hero hi-fi | 2026-12-07 | Aprovado nos dois temas ("aprovado") — dark Lima #a3e635 + light lime #4d7c0f (4,5:1), JetBrains Mono + Inter |
