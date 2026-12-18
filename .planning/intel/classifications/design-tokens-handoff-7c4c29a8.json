@@ -1,0 +1,24 @@
+{
+  "source_path": "docs/designs/design-tokens-handoff.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Spec: design-tokens-handoff",
+  "summary": "Especificação aprovada do design system: tokens.css dual-theme, acento Lima, JetBrains Mono + Inter, aplicação hi-fi nas 19 páginas.",
+  "scope": [
+    "tokens.css",
+    "design system",
+    "tema dark/light",
+    "acento Lima",
+    "tipografia",
+    "contraste AA",
+    "handoff"
+  ],
+  "cross_refs": [
+    "docs/brief.md",
+    "docs/phases.md",
+    "prototypes/wireframes/APPROVALS.md"
+  ],
+  "locked": false,
+  "precedence": null
+}

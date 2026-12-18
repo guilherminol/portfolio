@@ -1,0 +1,17 @@
+{
+  "source_path": "AGENTS.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Regras de escrita — português simplificado / Behavior Rules",
+  "summary": "Regras de escrita em português simplificado e seis behavior rules que governam o trabalho da IA no projeto.",
+  "scope": [
+    "regras de escrita",
+    "behavior rules",
+    "verificação",
+    "português simplificado"
+  ],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null
+}

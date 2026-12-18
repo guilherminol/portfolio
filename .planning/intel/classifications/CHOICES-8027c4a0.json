@@ -1,0 +1,20 @@
+{
+  "source_path": "prototypes/compare/CHOICES.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Escolhas de componentes — comparativo (dez/2026)",
+  "summary": "Decisão vinculante que mapeia cada dobra ao componente de demo escolhido (dock, dot field, bento, terminal, footer) e itens em aberto.",
+  "scope": [
+    "componentes",
+    "Floating Dock",
+    "Dot Field",
+    "Bento Grid",
+    "Terminal",
+    "tema",
+    "dobra 6"
+  ],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null
+}

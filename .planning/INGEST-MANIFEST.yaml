@@ -1,0 +1,21 @@
+# Manifesto do /gsd-ingest-docs --mode new (decisão B3 do dono, 2026-12-18).
+# type: ADR | PRD | SPEC | DOC  (precedence opcional; menor = mais forte)
+docs:
+  - path: docs/adr/0001-gsd-adoption-decisions.md
+    type: ADR
+  - path: docs/brief.md
+    type: PRD
+  - path: docs/phases.md
+    type: PRD
+  - path: docs/designs/figma-wireframes.md
+    type: SPEC
+  - path: docs/designs/design-tokens-handoff.md
+    type: SPEC
+  - path: prototypes/compare/CHOICES.md
+    type: SPEC
+  - path: prototypes/wireframes/APPROVALS.md
+    type: DOC
+  - path: README.md
+    type: DOC
+  - path: AGENTS.md
+    type: DOC

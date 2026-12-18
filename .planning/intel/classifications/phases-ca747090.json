@@ -1,0 +1,20 @@
+{
+  "source_path": "docs/phases.md",
+  "type": "PRD",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Phases: Portfólio Guilhermino (guilhermino.tech)",
+  "summary": "Quatro fases com objetivo, critérios de pronto e escopo previsto; Fase 1 concluída, v1.0 = Fases 1-3, v2.0 = Fase 4.",
+  "scope": [
+    "Design Gate",
+    "MVP Core Front-end",
+    "SEO/GEO/Launch",
+    "IA/CV/Analytics",
+    "critérios de pronto"
+  ],
+  "cross_refs": [
+    "docs/brief.md"
+  ],
+  "locked": false,
+  "precedence": null
+}

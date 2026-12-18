@@ -1,0 +1,17 @@
+{
+  "source_path": "prototypes/wireframes/APPROVALS.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Aprovações — wireframes `figma-wireframes`",
+  "summary": "Registro das aprovações por dobra: hero, hero hi-fi nos dois temas e o bloco das demais dobras e modais.",
+  "scope": [
+    "aprovações",
+    "hero",
+    "tema dark/Lima",
+    "modais"
+  ],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null
+}

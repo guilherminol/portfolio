@@ -1,0 +1,22 @@
+{
+  "source_path": "docs/brief.md",
+  "type": "PRD",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Brief: Portfólio Guilhermino (guilhermino.tech)",
+  "summary": "Brief aprovado: público, stack, deploy na VPS, estrutura de 7 dobras, riscos aceitos e decisões extras.",
+  "scope": [
+    "portfólio",
+    "recrutadores técnicos",
+    "Next.js",
+    "VPS",
+    "i18n PT/EN",
+    "SEO/GEO",
+    "RAG",
+    "design gate"
+  ],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": "Menciona docs/adr/0001-gsd-adoption-decisions.md apenas como ponteiro (see-also), não como dependência de conteúdo."
+}

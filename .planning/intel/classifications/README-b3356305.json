@@ -1,0 +1,19 @@
+{
+  "source_path": "README.md",
+  "type": "DOC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Portfólio Guilhermino (guilhermino.tech)",
+  "summary": "Visão geral do projeto: design, stack, deploy, as 4 fases e onde vive o planejamento GSD e o arquivo glc.",
+  "scope": [
+    "portfólio",
+    "Next.js",
+    "fases",
+    "GSD Core",
+    "planejamento"
+  ],
+  "cross_refs": [],
+  "locked": false,
+  "precedence": null,
+  "notes": "Aponta para docs/brief.md, docs/phases.md e docs/adr/0001-gsd-adoption-decisions.md como navegação; não é dependência de conteúdo."
+}

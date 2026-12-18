@@ -1,0 +1,22 @@
+{
+  "source_path": "docs/designs/figma-wireframes.md",
+  "type": "SPEC",
+  "confidence": "high",
+  "manifest_override": true,
+  "title": "Spec: figma-wireframes",
+  "summary": "Especificação aprovada dos wireframes HTML: 18 páginas, módulo bilíngue, APPROVALS.md, gate hero-first e critérios de aceite.",
+  "scope": [
+    "prototypes/wireframes",
+    "content.js",
+    "APPROVALS.md",
+    "wireframes",
+    "i18n ?lang",
+    "elementos globais"
+  ],
+  "cross_refs": [
+    "docs/phases.md",
+    "prototypes/wireframes/APPROVALS.md"
+  ],
+  "locked": false,
+  "precedence": null
+}
