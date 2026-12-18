@@ -1,4 +1,3 @@
-<!-- glc:rules:start -->
 # Regras de escrita — português simplificado
 
 Estas regras governam todo texto que a IA produz neste projeto: respostas, planos, resumos e documentos. Elas não governam o conteúdo do dono. Não reescreva nem traduza código, identificadores técnicos ou texto do usuário.
@@ -54,4 +53,4 @@ Never claim "done" without run evidence. An affirmation without a check you actu
 ## 6. Artefato como fonte de verdade
 
 Trust the artifact, not memory. The file on disk, the manifest, the test output — these are the truth. Recollection is not evidence.
-<!-- glc:rules:end -->
+

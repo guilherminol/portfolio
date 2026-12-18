@@ -21,7 +21,7 @@ window.CONTENT = {
   },
 
   header: {
-    brand: { pt: "guilhermino.dev", en: "guilhermino.dev" },
+    brand: { pt: "guilhermino.tech", en: "guilhermino.tech" },
     tagline: {
       pt: "AI Engineer & Desenvolvedor Full Stack",
       en: "AI Engineer & Full Stack Developer",
@@ -291,7 +291,7 @@ window.CONTENT = {
       pt: "Um terminal de mentira com respostas de verdade — clique em um comando acima da janela.",
       en: "A fake terminal with real answers — click a command above the window.",
     },
-    windowTitle: { pt: "guest@guilhermino.dev — zsh", en: "guest@guilhermino.dev — zsh" },
+    windowTitle: { pt: "guest@guilhermino.tech — zsh", en: "guest@guilhermino.tech — zsh" },
     initialCommand: { pt: "cat stack.json", en: "cat stack.json" },
     stackJson: {
       pt: '{\n  "languages": ["TypeScript", "Python", "JavaScript", "SQL"],\n  "ai": ["LangGraph", "LangChain", "MCP", "RAG"],\n  "backend": ["FastAPI", "Node.js", "PostgreSQL", "pgvector"],\n  "frontend": ["React", "Next.js", "Tailwind CSS"],\n  "infra": ["Docker", "Debian", "Tailscale", "GitHub Actions"]\n}',
@@ -329,8 +329,8 @@ window.CONTENT = {
       {
         cmd: { pt: "contact", en: "contact" },
         output: {
-          pt: "e-mail   copia com um clique no botão do rodapé\ngithub    github.com/guilhermino-dev\nlinkedin  linkedin.com/in/guilhermino-dev",
-          en: "e-mail   one-click copy on the footer button\ngithub    github.com/guilhermino-dev\nlinkedin  linkedin.com/in/guilhermino-dev",
+          pt: "e-mail   copia com um clique no botão do rodapé\ngithub    github.com/guilherminol\nlinkedin  linkedin.com/in/guilherminolucas",
+          en: "e-mail   one-click copy on the footer button\ngithub    github.com/guilherminol\nlinkedin  linkedin.com/in/guilherminolucas",
         },
       },
     ],
@@ -340,8 +340,8 @@ window.CONTENT = {
     eyebrow: { pt: "06 · Assistente IA + Gerador de CV", en: "06 · AI Assistant + CV Generator" },
     title: { pt: "Duas portas para a IA", en: "Two doors into the AI" },
     phaseNote: {
-      pt: "Fase 2 — estrutura provisória: o kit visual desta dobra é decidido na Fase 2.",
-      en: "Phase 2 — provisional structure: this dobra's visual kit is decided in Phase 2.",
+      pt: "Fase 4 (v2.0) — estrutura provisória: o kit visual desta dobra é decidido na Fase 4.",
+      en: "Phase 4 (v2.0) — provisional structure: this dobra's visual kit is decided in Phase 4.",
     },
     chatTitle: { pt: "Pergunte sobre mim", en: "Ask about me" },
     chatAreaNote: { pt: "área de mensagens — placeholder", en: "message area — placeholder" },
@@ -383,7 +383,7 @@ window.CONTENT = {
       en: "Building AI products and need someone to make it happen?",
     },
     callCta: { pt: "Vamos conversar.", en: "Let's talk." },
-    email: { pt: "contato@guilhermino.dev", en: "contato@guilhermino.dev" },
+    email: { pt: "guilherminolucasc@gmail.com", en: "guilherminolucasc@gmail.com" },
     copyButton: { pt: "Copiar e-mail", en: "Copy e-mail" },
     copiedFeedback: { pt: "Copiado!", en: "Copied!" },
     statusLabel: { pt: "All systems operational", en: "All systems operational" },
@@ -396,8 +396,8 @@ window.CONTENT = {
     llmsTitle: { pt: "Para agentes", en: "For agents" },
     llms: { pt: "llms.txt — este site em texto plano", en: "llms.txt — this site as plain text" },
     copyright: {
-      pt: "© 2026 Guilhermino Lucas Chaves Araújo · guilhermino.dev",
-      en: "© 2026 Guilhermino Lucas Chaves Araújo · guilhermino.dev",
+      pt: "© 2026 Guilhermino Lucas Chaves Araújo · guilhermino.tech",
+      en: "© 2026 Guilhermino Lucas Chaves Araújo · guilhermino.tech",
     },
   },
 

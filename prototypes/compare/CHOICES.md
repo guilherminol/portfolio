@@ -1,6 +1,6 @@
 # Escolhas de componentes — comparativo (dez/2026)
 
-Fonte: `prototypes/compare/index.html` (capturas de demos reais). Este arquivo é a decisão que os wireframes seguem.
+Fonte: capturas das demos reais, vistas em tela em dez/2026 (a página de comparativo não entrou no repositório). Este arquivo é a decisão que os wireframes seguem.
 
 ## Escolhidos
 
